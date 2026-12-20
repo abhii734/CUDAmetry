@@ -1,0 +1,13 @@
+==PROF== Connected to process 17932 (probe.exe)
+NVRTC=13.0
+CPP_PROBE_OK n=1024 mismatches=0
+==PROF== Disconnected from process 17932
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","Section Name","Metric Name","Metric Unit","Metric Value","Rule Name","Rule Type","Rule Description","Estimated Speedup Type","Estimated Speedup"
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","GPU Speed Of Light Throughput","dram__cycles_elapsed.avg.per_second","hz","6,80,00,00,000",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","GPU Speed Of Light Throughput","sm__cycles_elapsed.avg.per_second","hz","1,14,08,20,312.50",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","GPU Speed Of Light Throughput","sm__cycles_elapsed.avg","cycle","2,922",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","GPU Speed Of Light Throughput","dram__bytes_read.sum","byte","1,86,944",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","GPU Speed Of Light Throughput","lts__t_sector_hit_rate.pct","%","42.75",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","Launch Statistics","launch__registers_per_thread","","16",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","Memory Workload Analysis","custom__unavailable_metric","byte","N/A",
+"0","17932","probe.exe","127.0.0.1","cudametry_probe","1","7","(256, 1, 1)","(4, 1, 1)","0","8.6","SpeedOfLight","","","","SOLBottleneck","OPT","Kernel grid too small, wave count 0.0","",""

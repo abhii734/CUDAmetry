@@ -9,7 +9,7 @@
 Added standalone target `cudametry-l2-coop-probe` ([cpp/src/l2_coop_probe_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/l2_coop_probe_main.cpp)) reusing `cudametry_core`, plus optional Driver API symbol loading for `cuLaunchCooperativeKernel` and `cuOccupancyMaxActiveBlocksPerMultiprocessor` in [cuda_driver.hpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/include/cudametry/cuda_driver.hpp) and [cuda_driver.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/cuda_driver.cpp).
 
 - **GPU:** RTX 2050 Laptop GPU (`GA107`, SM `8.6`, `16` SMs, `4 GiB` VRAM, nominal `1 MiB` L2, WDDM).
-- **Grid / Block:** `grid_x = 16`, `block_x = 256` (`4,096` threads total; `1` CTA per SM when scheduled across all `16` SMs).
+- **Grid / Block:** `grid_x = 16`, `block_x = 256` (`4,096` threads total; `16` cooperative CTAs on a `16`-SM GPU — note CUDA does not let applications verify or guarantee one CTA per SM, so this is not described as a verified `16`-SM run).
 - **Pre-launch residency checks (enforced in code before launch):**
   - `CU_DEVICE_ATTRIBUTE_COOPERATIVE_LAUNCH = 1`
   - `cuOccupancyMaxActiveBlocksPerMultiprocessor = 6` blocks/SM
@@ -75,7 +75,8 @@ Added standalone target `cudametry-l2-coop-probe` ([cpp/src/l2_coop_probe_main.c
 1. **Multi-CTA L2 read reuse confirmed differentially across all 3 repeats:**
    - Every capture (`3/3` `p1`, `3/3` `p2`) measured exactly `TEX_rm = 8,192` sectors (`262,144 / 32`), matching the unique read footprint to the sector.
    - Relative to the one-pass control, the two-pass captures showed **`+8,199` to `+8,216` incremental TEX-source L2 read hits** and **`0` incremental TEX-source read misses** in all three paired repeats.
-   - Incremental `dram__bytes_read.sum` was `-128 / -128 / +128 B` (`±4` sectors, `±0.05%` of `~268 KB`), and incremental `lts__d_sectors_fill_device.sum` was `-2 / 0 / 0` sectors — no additional DRAM read traffic attributable to Pass 2 within measurement uncertainty.
+   - Incremental `dram__bytes_read.sum` was `-128 / -128 / +128 B` (`±4` sectors, `±0.05%` of `~268 KB`), and incremental `lts__d_sectors_fill_device.sum` was `-2 / 0 / 0` sectors — no substantial additional DRAM read traffic attributable to Pass 2 within measurement uncertainty (one repetition recorded `+128 B`; do not publish as literally zero).
+   - **Publishable wording:** *A 16-CTA cooperative CUDA kernel processing a 256 KiB read footprint showed approximately 8,192 additional TEX-source L2 read hits on its second in-kernel pass, without a corresponding increase in TEX-source read misses or substantial additional DRAM read traffic.*
 2. **Small excess `L1_ld` / `TEX_rh` above `8,192` matches `grid.sync()` polling pattern:**
    - Across all six captures, `TEX_rh = L1_ld - 8,192` identically:
      - `p1`: `+16`, `+29`, `+37` sectors above `0` (and `L1_ld = 8,192 + {16, 29, 37}`).

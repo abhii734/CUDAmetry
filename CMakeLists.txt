@@ -126,6 +126,19 @@ if(MINGW AND CUDAMETRY_STATIC_MINGW_RUNTIME)
   target_link_options(cudametry-l2-coop-probe PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
 
+add_executable(cudametry-l2-sweep cpp/src/l2_sweep_main.cpp)
+target_link_libraries(cudametry-l2-sweep PRIVATE cudametry_core)
+target_compile_features(cudametry-l2-sweep PRIVATE cxx_std_20)
+set_target_properties(cudametry-l2-sweep PROPERTIES CXX_EXTENSIONS OFF)
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  target_compile_options(cudametry-l2-sweep PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+endif()
+
+if(MINGW AND CUDAMETRY_STATIC_MINGW_RUNTIME)
+  target_link_options(cudametry-l2-sweep PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
+
 if(CUDAMETRY_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)

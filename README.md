@@ -14,9 +14,9 @@ Implemented:
 - Device inventory queried via official named `CU_DEVICE_ATTRIBUTE_*` constants from `<cuda.h>`, separated from live NVML telemetry snapshots before and after runs.
 - NVRTC runtime compilation (`--gpu-architecture=compute_86 --std=c++20` by default on SM 8.6) → PTX loading via `cuModuleLoadDataEx` with JIT logs and `CUfunction_attribute` metadata.
 - Bit-for-bit verified probe kernel (`cudametry_probe_affine_f32`, `1024` elements).
-- Empty-kernel batched launch timing (`host_submit`, `gpu_event`, `end_to_end` reported separately).
+- Empty-kernel batched launch timing (`host_submit`, `stream_elapsed`, `end_to_end` reported separately — not isolated empty-kernel GPU latency).
 - Global-memory streaming copy-add benchmark (`128 MiB` total device buffers default = `128×` GA107 `1 MiB` L2, full element-by-element verification outside timed region, documented algorithmic effective bandwidth).
-- Versioned RFC 8259 JSON output validated against [schemas/result_v0.1.0.schema.json](schemas/result_v0.1.0.schema.json).
+- Versioned RFC 8259 JSON output (`schema_version: 0.1.0`, versioned independently of `app_version: 0.0.1`) validated against [schemas/result_v0.1.0.schema.json](schemas/result_v0.1.0.schema.json).
 
 Deferred to later phases:
 - Nsight Compute (`ncu`) orchestration & metric normalization (Phase 2).
@@ -70,15 +70,27 @@ ctest --test-dir build --output-on-failure
 python -m pytest tests/integration/test_runner_gpu.py -v
 ```
 
-## Verification Snapshot (RTX 2050, 3 independent default sessions, 2026-12-20)
+## Versioning Policy
 
-| Session | Telemetry (start → end) | Empty `host_submit` (ns/launch) | Empty `gpu_event` (ns/launch) | Empty `end_to_end` (ns/launch) | Streaming `eff_bw` SI (GB/s) | Correctness |
+`app_version` (`0.0.1`) and `schema_version` (`0.1.0`) are versioned independently:
+- `app_version` tracks the native runner executable release.
+- `schema_version` tracks the JSON result-format contract (`schemas/result_v0.1.0.schema.json`); breaking field changes bump the schema version regardless of whether `app_version` changes.
+
+## Verification Snapshot (RTX 2050, Sanitized Reference Dataset)
+
+Committed sanitized artifacts live in [benchmarks/reference/](benchmarks/reference/) (`session_{1,2,3}_sanitized.json`, captured `2026-12-20T08:19:20Z`–`08:19:23Z` with default config: `warmup=100`, `measured=30`, `B=1000`, `128 MiB` total streaming buffers).
+
+| Session | Telemetry (start → end) | Empty `host_submit` (ns/launch) | Empty `stream_elapsed` (ns/launch) | Empty `end_to_end` (ns/launch) | Streaming `eff_bw` SI (GB/s) / IEC (GiB/s) | Correctness |
 |---|---|---:|---:|---:|---:|---|
-| 1 | `P8 210 MHz` → `P0 1455 MHz` (`61→62 C`, `Gen1→Gen4 x8`) | `7089.8` (`MAD 624.0`) | `7096.3` (`MAD 606.6`) | `7101.0` (`MAD 606.3`) | `103.656` (`MAD 0.983`) | PASS (`16,777,216` elems) |
-| 2 | `P0 1852 MHz` → `P0 1852 MHz` (`63→63 C`, `Gen4 x8`) | `6887.7` (`MAD 453.8`) | `6937.0` (`MAD 463.3`) | `6942.6` (`MAD 460.0`) | `103.962` (`MAD 0.856`) | PASS (`16,777,216` elems) |
-| 3 | `P0 1852 MHz` → `P0 1852 MHz` (`63→63 C`, `Gen4 x8`) | `7061.3` (`MAD 447.0`) | `7077.9` (`MAD 435.7`) | `7082.8` (`MAD 436.6`) | `103.700` (`MAD 0.789`) | PASS (`16,777,216` elems) |
+| 1 | `P0 1500 MHz` → `P0 1500 MHz` (`59→59 C`, `Gen4 x8`) | `6225.8` (`MAD 87.3`) | `6238.8` (`MAD 88.6`) | `6242.9` (`MAD 95.8`) | `104.927` (`MAD 0.384`) / `97.721` | PASS (`16,777,216` elems) |
+| 2 | `P0 1500 MHz` → `P0 1852 MHz` (`59→60 C`, `Gen4 x8`) | `5742.6` (`MAD 84.2`) | `5768.7` (`MAD 84.0`) | `5772.0` (`MAD 83.9`) | `104.608` (`MAD 0.405`) / `97.424` | PASS (`16,777,216` elems) |
+| 3 | `P0 1852 MHz` → `P0 1852 MHz` (`61→60 C`, `Gen4 x8`) | `5769.6` (`MAD 131.8`) | `5796.9` (`MAD 143.4`) | `5800.1` (`MAD 143.0`) | `104.523` (`MAD 0.508`) / `97.345` | PASS (`16,777,216` elems) |
 
-Values shown are medians across 30 measured batches. Streaming effective bandwidth is computed from **algorithmic bytes** (`8 B/element/launch`, `128 MiB` total device buffers) and GPU event time; it is **not** physical DRAM counter bandwidth.
+Values shown are medians across 30 measured batches.
+
+- **Interpretation (launch):** `stream_elapsed` is the amortized CUDA stream event interval across `B = 1000` launches. Because host submission is slower than an empty kernel, `stream_elapsed` tracks `host_submit` (including inter-launch gaps) and must **not** be quoted as isolated empty-kernel GPU execution latency. (An earlier back-to-back batch on the same machine measured `~6.9–7.1 µs/launch` under higher OS/scheduling jitter.)
+- **Interpretation (repeatability):** Three preliminary back-to-back benchmark sessions showed consistent algorithmic effective bandwidth under the observed operating conditions. They are not independent replications across cold starts, ambient thermals, or distinct machine states.
+- **Interpretation (bandwidth):** Streaming effective bandwidth is computed from **algorithmic bytes** (`8 B/element/launch`, `128 MiB` total device buffers) and `stream_elapsed`; it is **not** physical DRAM counter bandwidth.
 
 See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

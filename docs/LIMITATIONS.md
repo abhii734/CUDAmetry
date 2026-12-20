@@ -13,8 +13,9 @@ NVIDIA's officially supported Windows CUDA host compiler for `nvcc` is **MSVC**,
 
 Measurements on the reference `RTX 2050 Laptop GPU` run under **WDDM** (not TCC/Linux) with a **50 W** power ceiling, **87 C** target temperature, and **no application clock locking**:
 
-- Empty-kernel launch latency (~`6.9–7.1 µs/launch` median on the reference host) reflects WDDM host submission and OS scheduling effects, not pure hardware launch latency on Linux/TCC.
-- Idle GPU starts in `P8` (`210 MHz` SM / `375 MHz` mem, `PCIe Gen 1 x8`) and ramps during warmup (`1455–1852 MHz` SM / `7001 MHz` mem, `PCIe Gen 4 x8`). First-session cold runs record an SM clock-change warning automatically.
+- Empty-kernel amortized timing (`~5.7–6.2 µs/launch` in the committed reference batch; `~6.9–7.1 µs/launch` in an earlier preliminary batch) reflects WDDM host submission and OS scheduling jitter (`stream_elapsed` tracks `host_submit`), **not** isolated empty-kernel GPU execution latency.
+- Idle GPU starts in `P8` (`210 MHz` SM / `375 MHz` mem, `PCIe Gen 1 x8`) and ramps during warmup (`1455–1852 MHz` SM / `7001 MHz` mem, `PCIe Gen 4 x8`). Runs that start in `P8` or change SM clock emit warnings automatically.
+- Back-to-back sessions on a warm machine are preliminary evidence under the observed operating conditions, not independent replications across cold starts, ambient thermals, or distinct machine states.
 - Results from this laptop must not be generalized to other GPUs, drivers, or Linux/TCC environments.
 
 ## 3. Unresolved Register Count Observation (Phase 0 Probe)

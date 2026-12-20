@@ -33,7 +33,7 @@ Each warmup and measured batch executes the exact sequence:
 The three reported quantities remain distinct:
 
 - **`host_submit` (`t1 - t0`):** host CPU API submission time for `B` `cuLaunchKernel` calls only.
-- **`gpu_event` (`gpu_ms`):** GPU timeline elapsed between `ev_start` and `ev_stop`. For empty kernels where `host_submit` exceeds GPU execution time, `gpu_event` tracks inter-launch host-side arrival gaps and must **not** be interpreted as pure device kernel runtime.
+- **`stream_elapsed` (`stream_elapsed_ms` / `stream_elapsed` per launch):** elapsed CUDA stream interval between `ev_start` and `ev_stop` divided by `launches_per_batch` (when amortized). For empty kernels where `host_submit` exceeds kernel execution time, `stream_elapsed` tracks inter-launch host-side arrival gaps and must **not** be reported as isolated empty-kernel GPU execution latency. Phase 2 will compare this against per-kernel durations reported by Nsight Compute.
 - **`end_to_end` (`t2 - t0`):** wall-clock time from first launch call through trailing `cuEventRecord(ev_stop)` and `cuStreamSynchronize` completion.
 
 Defaults: `warmup_batches = 100`, `measured_batches = 30`, `launches_per_batch = 1000` (empty kernel), `iters_per_batch = 1` (streaming).
@@ -47,8 +47,8 @@ Default buffers: `64 MiB` `src` + `64 MiB` `dst` = **`128 MiB` total device buff
 - `algorithmic_bytes_read_per_launch = N * sizeof(float)`
 - `algorithmic_bytes_written_per_launch = N * sizeof(float)`
 - `algorithmic_total_bytes_per_launch = 2 * N * sizeof(float)`
-- `effective_bandwidth_gb_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (gpu_event_ms * 1e-3) / 1e9`
-- `effective_bandwidth_gib_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (gpu_event_ms * 1e-3) / (2^30)`
+- `effective_bandwidth_gb_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (stream_elapsed_ms * 1e-3) / 1e9`
+- `effective_bandwidth_gib_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (stream_elapsed_ms * 1e-3) / (2^30)`
 
 **Important distinction:** algorithmic effective bandwidth is **not** physical DRAM bandwidth. Cache hits, L2 write-allocate / read-for-ownership transactions, alignment, and overhead can cause physical DRAM traffic to differ from algorithmic bytes. Physical traffic validation requires hardware counters (`ncu`) in Phase 2.
 
@@ -59,3 +59,13 @@ Every summary reports `count`, `min`, `p10`, `median`, `mean`, `p90`, `max`, sam
 ## 6. Device Inventory vs Live Telemetry
 
 Static device properties are queried through the CUDA Driver API using official named `CU_DEVICE_ATTRIBUTE_*` constants from `<cuda.h>` (no hardcoded enum integers). Live telemetry (temperature, SM/memory clocks, power, P-state, PCIe link gen/width, clock event reasons bitmask, memory usage) is sampled optionally via `nvml.dll` immediately before and after the benchmark phase so clock ramps or throttling remain visible.
+
+## 7. Schema vs Application Versioning
+
+`app_version` (`0.0.1`) and `schema_version` (`0.1.0`) evolve independently:
+- `app_version` identifies the native runner executable.
+- `schema_version` identifies the JSON result contract defined by `schemas/result_v0.1.0.schema.json`. Breaking JSON field renames or structural changes increment `schema_version` independently of `app_version`.
+
+## 8. Reference Dataset vs Local Diagnostics
+
+Full unsanitized diagnostic JSONs stay gitignored under `benchmarks/results/`. Sanitized public reference runs (GPU UUID, local paths, and machine-identifying strings redacted while preserving all raw samples and passing schema validation) are committed under `benchmarks/reference/`.

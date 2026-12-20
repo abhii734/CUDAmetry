@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abhii734/CUDAmetry/schemas/result_v0.1.0.schema.json",
+  "title": "CUDAmetry Native Measurement Result v0.1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "app_version",
+    "status",
+    "session_id",
+    "timestamp_utc",
+    "reproduction_command",
+    "argv",
+    "environment",
+    "device",
+    "configuration",
+    "benchmarks",
+    "warnings",
+    "unavailable_fields"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "statsSummary": {
+      "type": "object",
+      "required": ["count", "min", "p10", "median", "mean", "p90", "max", "stddev", "mad"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "min": { "type": "number" },
+        "p10": { "type": "number" },
+        "median": { "type": "number" },
+        "mean": { "type": "number" },
+        "p90": { "type": "number" },
+        "max": { "type": "number" },
+        "stddev": { "type": "number", "minimum": 0 },
+        "mad": { "type": "number", "minimum": 0 }
+      }
+    },
+    "kernelMetadata": {
+      "type": "object",
+      "required": [
+        "kernel_name",
+        "program_name",
+        "compile_options",
+        "compile_log",
+        "ptx_size_bytes",
+        "ptx_version_directive",
+        "ptx_target",
+        "ptx_address_size",
+        "jit_info_log",
+        "jit_error_log",
+        "function_attributes",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kernel_name": { "type": "string", "minLength": 1 },
+        "program_name": { "type": "string", "minLength": 1 },
+        "compile_options": { "type": "array", "items": { "type": "string" } },
+        "compile_log": { "type": "string" },
+        "ptx_size_bytes": { "type": "integer", "minimum": 1 },
+        "ptx_version_directive": { "type": "string", "minLength": 1 },
+        "ptx_target": { "type": "string", "minLength": 1 },
+        "ptx_address_size": { "type": "string", "minLength": 1 },
+        "jit_info_log": { "type": "string" },
+        "jit_error_log": { "type": "string" },
+        "function_attributes": {
+          "type": "object",
+          "required": [
+            "CU_FUNC_ATTRIBUTE_NUM_REGS",
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION",
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION",
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES",
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES",
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": { "type": ["integer", "null"] },
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": { "type": ["integer", "null"] },
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": { "type": ["integer", "null"] },
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": { "type": ["integer", "null"] },
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": { "type": ["integer", "null"] },
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": { "type": ["integer", "null"] }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "correctness": {
+      "type": "object",
+      "required": [
+        "passed",
+        "elements_checked",
+        "mismatches",
+        "formula",
+        "first_mismatch_index",
+        "first_mismatch_expected",
+        "first_mismatch_actual"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "passed": { "type": "boolean" },
+        "elements_checked": { "type": "integer", "minimum": 1 },
+        "mismatches": { "type": "integer", "minimum": 0 },
+        "formula": { "type": "string" },
+        "first_mismatch_index": { "type": ["integer", "null"] },
+        "first_mismatch_expected": { "type": ["number", "null"] },
+        "first_mismatch_actual": { "type": ["number", "null"] }
+      }
+    },
+    "threeWayTimings": {
+      "type": "object",
+      "required": ["raw_per_batch", "per_launch_ns", "summary_per_launch_ns"],
+      "additionalProperties": false,
+      "properties": {
+        "raw_per_batch": {
+          "type": "object",
+          "required": ["host_submit_ns", "gpu_event_ms", "end_to_end_ns"],
+          "additionalProperties": false,
+          "properties": {
+            "host_submit_ns": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "gpu_event_ms": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "end_to_end_ns": { "type": "array", "minItems": 1, "items": { "type": "number" } }
+          }
+        },
+        "per_launch_ns": {
+          "type": "object",
+          "required": ["host_submit", "gpu_event", "end_to_end"],
+          "additionalProperties": false,
+          "properties": {
+            "host_submit": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "gpu_event": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "end_to_end": { "type": "array", "minItems": 1, "items": { "type": "number" } }
+          }
+        },
+        "summary_per_launch_ns": {
+          "type": "object",
+          "required": ["host_submit", "gpu_event", "end_to_end"],
+          "additionalProperties": false,
+          "properties": {
+            "host_submit": { "$ref": "#/$defs/statsSummary" },
+            "gpu_event": { "$ref": "#/$defs/statsSummary" },
+            "end_to_end": { "$ref": "#/$defs/statsSummary" }
+          }
+        }
+      }
+    },
+    "liveTelemetry": {
+      "type": "object",
+      "required": [
+        "available",
+        "driver_version",
+        "cuda_driver_version",
+        "temperature_c",
+        "sm_clock_mhz",
+        "memory_clock_mhz",
+        "max_sm_clock_mhz",
+        "max_memory_clock_mhz",
+        "power_draw_watts",
+        "power_limit_watts",
+        "gpu_utilization_pct",
+        "memory_utilization_pct",
+        "pstate",
+        "pcie_link_gen",
+        "pcie_link_width",
+        "clocks_event_reasons_bitmask",
+        "mem_total_bytes",
+        "mem_used_bytes",
+        "mem_free_bytes",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "available": { "type": "boolean" },
+        "driver_version": { "type": ["string", "null"] },
+        "cuda_driver_version": { "type": ["integer", "null"] },
+        "temperature_c": { "type": ["integer", "null"] },
+        "sm_clock_mhz": { "type": ["integer", "null"] },
+        "memory_clock_mhz": { "type": ["integer", "null"] },
+        "max_sm_clock_mhz": { "type": ["integer", "null"] },
+        "max_memory_clock_mhz": { "type": ["integer", "null"] },
+        "power_draw_watts": { "type": ["number", "null"] },
+        "power_limit_watts": { "type": ["number", "null"] },
+        "gpu_utilization_pct": { "type": ["integer", "null"] },
+        "memory_utilization_pct": { "type": ["integer", "null"] },
+        "pstate": { "type": ["integer", "null"] },
+        "pcie_link_gen": { "type": ["integer", "null"] },
+        "pcie_link_width": { "type": ["integer", "null"] },
+        "clocks_event_reasons_bitmask": { "type": ["integer", "null"] },
+        "mem_total_bytes": { "type": ["integer", "null"] },
+        "mem_used_bytes": { "type": ["integer", "null"] },
+        "mem_free_bytes": { "type": ["integer", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "app_version": { "type": "string" },
+    "status": { "const": "ok" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "timestamp_utc": { "type": "string", "minLength": 1 },
+    "reproduction_command": { "type": "string" },
+    "argv": { "type": "array", "items": { "type": "string" } },
+    "environment": {
+      "type": "object",
+      "required": [
+        "os",
+        "host_compiler",
+        "qpc_frequency_hz",
+        "cuda_driver_dll_path",
+        "cuda_driver_api_version_raw",
+        "cuda_driver_api_version",
+        "cuda_path_process_env",
+        "cuda_path_machine_registry",
+        "nvrtc",
+        "nvml_available",
+        "nvml_driver_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string" },
+        "host_compiler": { "type": "string" },
+        "qpc_frequency_hz": { "type": "integer", "minimum": 1 },
+        "cuda_driver_dll_path": { "type": "string" },
+        "cuda_driver_api_version_raw": { "type": "integer" },
+        "cuda_driver_api_version": { "type": "string" },
+        "cuda_path_process_env": { "type": ["string", "null"] },
+        "cuda_path_machine_registry": { "type": ["string", "null"] },
+        "nvrtc": {
+          "type": ["object", "null"],
+          "required": ["version", "major", "minor", "dll_patch", "nvrtc_dll_path", "builtins_dll_path", "target_arch"],
+          "additionalProperties": false,
+          "properties": {
+            "version": { "type": "string" },
+            "major": { "type": "integer" },
+            "minor": { "type": "integer" },
+            "dll_patch": { "type": "integer" },
+            "nvrtc_dll_path": { "type": "string" },
+            "builtins_dll_path": { "type": "string" },
+            "target_arch": { "type": "string" }
+          }
+        },
+        "nvml_available": { "type": "boolean" },
+        "nvml_driver_version": { "type": ["string", "null"] }
+      }
+    },
+    "device": {
+      "type": "object",
+      "required": ["static_properties", "live_telemetry_before", "live_telemetry_after"],
+      "additionalProperties": false,
+      "properties": {
+        "static_properties": { "type": "object" },
+        "live_telemetry_before": { "$ref": "#/$defs/liveTelemetry" },
+        "live_telemetry_after": { "$ref": "#/$defs/liveTelemetry" }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": ["device_index", "skip_benchmarks", "nvrtc_options", "empty_launch", "streaming"],
+      "additionalProperties": false,
+      "properties": {
+        "device_index": { "type": "integer", "minimum": 0 },
+        "skip_benchmarks": { "type": "boolean" },
+        "nvrtc_options": { "type": "array", "items": { "type": "string" } },
+        "empty_launch": {
+          "type": "object",
+          "required": ["warmup_batches", "measured_batches", "launches_per_batch", "grid_x", "block_x"],
+          "additionalProperties": false,
+          "properties": {
+            "warmup_batches": { "type": "integer", "minimum": 0 },
+            "measured_batches": { "type": "integer", "minimum": 1 },
+            "launches_per_batch": { "type": "integer", "minimum": 1 },
+            "grid_x": { "type": "integer", "minimum": 1 },
+            "block_x": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "streaming": {
+          "type": "object",
+          "required": ["bytes_per_buffer", "warmup_batches", "measured_batches", "iters_per_batch", "block_size"],
+          "additionalProperties": false,
+          "properties": {
+            "bytes_per_buffer": { "type": "integer", "minimum": 4 },
+            "warmup_batches": { "type": "integer", "minimum": 0 },
+            "measured_batches": { "type": "integer", "minimum": 1 },
+            "iters_per_batch": { "type": "integer", "minimum": 1 },
+            "block_size": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "benchmarks": {
+      "type": "object",
+      "required": ["probe_correctness", "empty_launch", "streaming_copy_add"],
+      "additionalProperties": false,
+      "properties": {
+        "probe_correctness": {
+          "type": ["object", "null"],
+          "required": ["grid_x", "block_x", "kernel", "correctness"],
+          "additionalProperties": false,
+          "properties": {
+            "grid_x": { "type": "integer", "minimum": 1 },
+            "block_x": { "type": "integer", "minimum": 1 },
+            "kernel": { "$ref": "#/$defs/kernelMetadata" },
+            "correctness": { "$ref": "#/$defs/correctness" }
+          }
+        },
+        "empty_launch": {
+          "type": ["object", "null"],
+          "required": ["launch_sequence_ok", "methodology", "kernel", "timings"],
+          "additionalProperties": false,
+          "properties": {
+            "launch_sequence_ok": { "type": "boolean" },
+            "methodology": { "type": "string" },
+            "kernel": { "$ref": "#/$defs/kernelMetadata" },
+            "timings": { "$ref": "#/$defs/threeWayTimings" }
+          }
+        },
+        "streaming_copy_add": {
+          "type": ["object", "null"],
+          "required": [
+            "element_count",
+            "grid_x",
+            "block_size",
+            "bias",
+            "total_device_buffer_bytes",
+            "vram_free_before_alloc_bytes",
+            "vram_total_bytes",
+            "algorithmic_bytes_read_per_launch",
+            "algorithmic_bytes_written_per_launch",
+            "algorithmic_total_bytes_per_launch",
+            "methodology",
+            "caveat",
+            "kernel",
+            "correctness",
+            "timings",
+            "effective_bandwidth"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "element_count": { "type": "integer", "minimum": 1 },
+            "grid_x": { "type": "integer", "minimum": 1 },
+            "block_size": { "type": "integer", "minimum": 1 },
+            "bias": { "type": "number" },
+            "total_device_buffer_bytes": { "type": "integer", "minimum": 8 },
+            "vram_free_before_alloc_bytes": { "type": "integer", "minimum": 0 },
+            "vram_total_bytes": { "type": "integer", "minimum": 1 },
+            "algorithmic_bytes_read_per_launch": { "type": "integer", "minimum": 4 },
+            "algorithmic_bytes_written_per_launch": { "type": "integer", "minimum": 4 },
+            "algorithmic_total_bytes_per_launch": { "type": "integer", "minimum": 8 },
+            "methodology": { "type": "string" },
+            "caveat": { "type": "string" },
+            "kernel": { "$ref": "#/$defs/kernelMetadata" },
+            "correctness": { "$ref": "#/$defs/correctness" },
+            "timings": { "$ref": "#/$defs/threeWayTimings" },
+            "effective_bandwidth": {
+              "type": "object",
+              "required": ["raw_gb_per_s", "raw_gib_per_s", "summary_gb_per_s", "summary_gib_per_s", "units_note"],
+              "additionalProperties": false,
+              "properties": {
+                "raw_gb_per_s": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+                "raw_gib_per_s": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+                "summary_gb_per_s": { "$ref": "#/$defs/statsSummary" },
+                "summary_gib_per_s": { "$ref": "#/$defs/statsSummary" },
+                "units_note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "unavailable_fields": { "type": "array", "items": { "type": "string" } }
+  }
+}

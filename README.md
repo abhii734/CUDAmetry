@@ -4,7 +4,7 @@ GPU Performance Characterization & Bottleneck Diagnosis Toolkit.
 
 **Current milestone:** `v0.0.1` — Native Measurement Prototype (Phase 1 complete).
 
-CUDAmetry complements DeepCore: instead of replacing NVIDIA Nsight Compute or Nsight Systems, it builds a reproducible experimental runner that separates host submission, GPU event, and end-to-end timing, preserves raw measurement samples, and documents assumptions and limitations explicitly.
+CUDAmetry complements DeepCore: instead of replacing NVIDIA Nsight Compute or Nsight Systems, it builds a reproducible experimental runner that separates `host_submit`, `stream_elapsed`, and `end_to_end` timing, preserves raw measurement samples, and documents assumptions and limitations explicitly.
 
 ## v0.0.1 Scope
 
@@ -90,7 +90,7 @@ Values shown are medians across 30 measured batches.
 
 - **Interpretation (launch):** `stream_elapsed` is the amortized CUDA stream event interval across `B = 1000` launches. Because host submission is slower than an empty kernel, `stream_elapsed` tracks `host_submit` (including inter-launch gaps) and must **not** be quoted as isolated empty-kernel GPU execution latency. (An earlier back-to-back batch on the same machine measured `~6.9–7.1 µs/launch` under higher OS/scheduling jitter.)
 - **Interpretation (repeatability):** Three preliminary back-to-back benchmark sessions showed consistent algorithmic effective bandwidth under the observed operating conditions. They are not independent replications across cold starts, ambient thermals, or distinct machine states.
-- **Interpretation (bandwidth):** Streaming effective bandwidth is computed from **algorithmic bytes** (`8 B/element/launch`, `128 MiB` total device buffers) and `stream_elapsed`; it is **not** physical DRAM counter bandwidth.
+- **Interpretation (bandwidth):** Streaming throughput is **stream-interval effective bandwidth** computed from **algorithmic bytes** (`8 B/element/launch`, `128 MiB` total device buffers) divided by `stream_elapsed` (not isolated kernel throughput, and not physical DRAM counter bandwidth). For large default buffers, host submission gaps are small relative to kernel runtime, but short or L2-resident configurations can include gap overhead.
 
 See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

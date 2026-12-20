@@ -50,7 +50,7 @@ Default buffers: `64 MiB` `src` + `64 MiB` `dst` = **`128 MiB` total device buff
 - `effective_bandwidth_gb_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (stream_elapsed_ms * 1e-3) / 1e9`
 - `effective_bandwidth_gib_per_s = (algorithmic_total_bytes_per_launch * iters_per_batch) / (stream_elapsed_ms * 1e-3) / (2^30)`
 
-**Important distinction:** algorithmic effective bandwidth is **not** physical DRAM bandwidth. Cache hits, L2 write-allocate / read-for-ownership transactions, alignment, and overhead can cause physical DRAM traffic to differ from algorithmic bytes. Physical traffic validation requires hardware counters (`ncu`) in Phase 2.
+**Important distinction:** this metric is **stream-interval algorithmic effective bandwidth**, not isolated kernel throughput and not physical DRAM bandwidth. For default `128 MiB` streaming buffers, host submission gaps are relatively small compared with kernel execution, but shorter or L2-resident configurations can include inter-launch gap overhead inside `stream_elapsed`. In addition, cache hits, L2 write-allocate / read-for-ownership transactions, alignment, and overhead can cause physical DRAM traffic to differ from algorithmic bytes. Physical traffic validation requires hardware counters (`ncu`) in Phase 2.
 
 ## 5. Statistics & Raw Sample Preservation
 

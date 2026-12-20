@@ -137,6 +137,8 @@ jobs:
             throw "Unexpected error JSON: $errText"
           }
           Write-Host "Missing-driver check passed: error_code=$($errJson.error_code)"
+          # Reset LASTEXITCODE left non-zero by the expected missing-driver failure above.
+          $global:LASTEXITCODE = 0
 
       - name: Setup Python for offline JSON schema validation
         uses: actions/setup-python@v7

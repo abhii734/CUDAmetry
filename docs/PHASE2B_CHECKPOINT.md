@@ -43,7 +43,7 @@ All four captures returned `rc=0`, `observed_launch_count=1` (`cudametry_streami
 ## Overhead & Operational Observations
 
 - `--clock-control base` held SM frequency around `1.153–1.162 GHz` and DRAM around `6.892–6.987 GHz` across all four runs.
-- In-process host `stream_elapsed` inside `ncu` was `~70–226 ms` (vs `~1.29 ms` unprofiled at `128 MiB` — ~`57×` to `175×` overhead), confirming profiling timing must never replace unprofiled timing.
+- In-process runner `stream_elapsed` inside `ncu` (`~70–226 ms`) and `ncu`'s `gpu__time_duration.sum` (`~1.27 ms` at `128 MiB`, `~6.2–7.3 µs` at `512 KiB`) are separate diagnostic observations with different measurement boundaries under replay, clock control, and instrumentation; **do not compute an overhead ratio between them or compare them directly with unprofiled runner timings**.
 - `application_warmed` emitted `==WARNING== Note: Running with uncontrolled GPU caches. Profiling results may be inconsistent.` and executed 3 separate target processes (`Application replay pass 1..3`).
 - `unparseable` / `unavailable` entries on `--page raw` came solely from unrequested string metadata columns (`device__attribute_confidential_computing_mode`, `device__attribute_display_name`, `launch__func_cache_config`, `launch__tpc_enabled`, `launch__kernel_name`). All 15/15 requested metrics parsed cleanly with `en-IN` and Western grouping preserved in `raw_value`.
 

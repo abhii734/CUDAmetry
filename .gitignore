@@ -1,0 +1,36 @@
+# Build directories
+build/
+build-*/
+out/
+cmake-build-*/
+
+# Generated benchmark artifacts / profiling captures
+benchmarks/results/*.json
+benchmarks/results/*.csv
+benchmarks/results/*.ncu-rep
+*.ncu-rep
+*.nsys-rep
+
+# Compiled artifacts & temp files
+*.exe
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# Python / pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.swp

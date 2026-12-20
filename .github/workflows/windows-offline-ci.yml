@@ -14,7 +14,6 @@ jobs:
     name: Windows CPU/Offline Build & Unit Tests (No GPU)
     runs-on: windows-latest
     env:
-      CUDA_HEADERS_DIR: ${{ runner.temp }}\cudametry-cuda-13.0.3-headers
       CUDA_CUDART_URL: https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-13.0.96-archive.zip
       CUDA_CUDART_SHA256: a2ed875f9997aa24904fb70cc9db3acd9308433cde99bc8e63ec1271c9da31b4
       CUDA_NVML_DEV_URL: https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvml_dev/windows-x86_64/cuda_nvml_dev-windows-x86_64-13.0.87-archive.zip
@@ -38,7 +37,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $incOut = Join-Path $env:CUDA_HEADERS_DIR 'include'
+          $headersDir = Join-Path $env:RUNNER_TEMP 'cudametry-cuda-13.0.3-headers'
+          $incOut = Join-Path $headersDir 'include'
           $dlDir = Join-Path $env:RUNNER_TEMP 'cuda-redist-dl'
           New-Item -ItemType Directory -Force -Path $incOut, $dlDir | Out-Null
 
@@ -96,7 +96,7 @@ jobs:
           g++ --version
           cmake --version
           ninja --version
-          CUDA_INC="$(cygpath -m "$CUDA_HEADERS_DIR/include")"
+          CUDA_INC="$(cygpath -m "$RUNNER_TEMP/cudametry-cuda-13.0.3-headers/include")"
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_CXX_COMPILER=g++ \

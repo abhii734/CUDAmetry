@@ -5,9 +5,7 @@ out/
 cmake-build-*/
 
 # Generated benchmark artifacts / profiling captures
-benchmarks/results/*.json
-benchmarks/results/*.csv
-benchmarks/results/*.ncu-rep
+benchmarks/results/
 *.ncu-rep
 *.nsys-rep
 

@@ -23,11 +23,11 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache official CUDA 13.0.3 headers
         id: cache-cuda-headers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\cudametry-cuda-13.0.3-headers
           key: cuda-headers-13.0.3-cudart96-nvml87-nvrtc88-v1
@@ -139,7 +139,7 @@ jobs:
           Write-Host "Missing-driver check passed: error_code=$($errJson.error_code)"
 
       - name: Setup Python for offline JSON schema validation
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 

@@ -109,9 +109,9 @@ def test_full_run_correctness_timings_and_schema(tmp_path: Path) -> None:
     assert empty["launch_sequence_ok"] is True
     assert empty["kernel"]["ptx_target"] == "sm_86"
     t = empty["timings"]
-    for key in ("host_submit_ns", "gpu_event_ms", "end_to_end_ns"):
+    for key in ("host_submit_ns", "stream_elapsed_ms", "end_to_end_ns"):
         assert len(t["raw_per_batch"][key]) == 10
-    for key in ("host_submit", "gpu_event", "end_to_end"):
+    for key in ("host_submit", "stream_elapsed", "end_to_end"):
         arr = np.array(t["per_launch_ns"][key], dtype=np.float64)
         summ = t["summary_per_launch_ns"][key]
         assert summ["count"] == 10
@@ -125,8 +125,8 @@ def test_full_run_correctness_timings_and_schema(tmp_path: Path) -> None:
     # Check exact batch->launch amortization relationship
     raw_host = np.array(t["raw_per_batch"]["host_submit_ns"])
     assert np.allclose(raw_host / 200.0, t["per_launch_ns"]["host_submit"], rtol=1e-12)
-    raw_gpu_ms = np.array(t["raw_per_batch"]["gpu_event_ms"])
-    assert np.allclose((raw_gpu_ms * 1e6) / 200.0, t["per_launch_ns"]["gpu_event"], rtol=1e-12)
+    raw_stream_ms = np.array(t["raw_per_batch"]["stream_elapsed_ms"])
+    assert np.allclose((raw_stream_ms * 1e6) / 200.0, t["per_launch_ns"]["stream_elapsed"], rtol=1e-12)
 
     # Streaming correctness + algorithmic byte accounting
     st = data["benchmarks"]["streaming_copy_add"]
@@ -141,8 +141,8 @@ def test_full_run_correctness_timings_and_schema(tmp_path: Path) -> None:
     assert "NOT physical DRAM bandwidth" in st["caveat"]
 
     bw_raw = np.array(st["effective_bandwidth"]["raw_gb_per_s"])
-    gpu_ms = np.array(st["timings"]["raw_per_batch"]["gpu_event_ms"])
-    expected_bw = (expected_buf * 2) / (gpu_ms * 1e-3) / 1e9
+    stream_ms = np.array(st["timings"]["raw_per_batch"]["stream_elapsed_ms"])
+    expected_bw = (expected_buf * 2) / (stream_ms * 1e-3) / 1e9
     assert np.allclose(bw_raw, expected_bw, rtol=1e-12)
 
 

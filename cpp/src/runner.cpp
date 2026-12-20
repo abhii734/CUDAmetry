@@ -216,8 +216,8 @@ void write_three_way_timings(JsonWriter& j, const ThreeWayTimingSamples& t) {
   j.begin_object();
   j.key("host_submit_ns");
   j.double_array(t.host_submit_ns_per_batch);
-  j.key("gpu_event_ms");
-  j.double_array(t.gpu_event_ms_per_batch);
+  j.key("stream_elapsed_ms");
+  j.double_array(t.stream_elapsed_ms_per_batch);
   j.key("end_to_end_ns");
   j.double_array(t.end_to_end_ns_per_batch);
   j.end_object();
@@ -226,8 +226,8 @@ void write_three_way_timings(JsonWriter& j, const ThreeWayTimingSamples& t) {
   j.begin_object();
   j.key("host_submit");
   j.double_array(t.host_submit_ns_per_launch);
-  j.key("gpu_event");
-  j.double_array(t.gpu_event_ns_per_launch);
+  j.key("stream_elapsed");
+  j.double_array(t.stream_elapsed_ns_per_launch);
   j.key("end_to_end");
   j.double_array(t.end_to_end_ns_per_launch);
   j.end_object();
@@ -236,8 +236,8 @@ void write_three_way_timings(JsonWriter& j, const ThreeWayTimingSamples& t) {
   j.begin_object();
   j.key("host_submit");
   write_stats(j, t.host_submit_ns_per_launch_stats);
-  j.key("gpu_event");
-  write_stats(j, t.gpu_event_ns_per_launch_stats);
+  j.key("stream_elapsed");
+  write_stats(j, t.stream_elapsed_ns_per_launch_stats);
   j.key("end_to_end");
   write_stats(j, t.end_to_end_ns_per_launch_stats);
   j.end_object();
@@ -876,7 +876,7 @@ int execute_runner(const RunnerOptions& opts) {
     j.key("summary_gib_per_s");
     write_stats(j, stream_res->effective_bandwidth_gib_per_s_stats);
     j.key("units_note");
-    j.string_value("gb_per_s uses SI 1e9 bytes/s; gib_per_s uses IEC 2^30 bytes/s; derived from GPU event elapsed time and algorithmic bytes.");
+    j.string_value("gb_per_s uses SI 1e9 bytes/s; gib_per_s uses IEC 2^30 bytes/s; derived from CUDA stream_elapsed interval and algorithmic bytes (NOT physical DRAM counter traffic).");
     j.end_object();
     j.end_object();
   } else {

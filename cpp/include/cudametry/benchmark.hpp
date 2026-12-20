@@ -64,16 +64,16 @@ struct StreamingConfig {
 struct ThreeWayTimingSamples {
   // Raw per-batch values (preserved verbatim).
   std::vector<double> host_submit_ns_per_batch;
-  std::vector<double> gpu_event_ms_per_batch;
+  std::vector<double> stream_elapsed_ms_per_batch;
   std::vector<double> end_to_end_ns_per_batch;
 
   // Amortized per-launch values derived directly from each raw batch value.
   std::vector<double> host_submit_ns_per_launch;
-  std::vector<double> gpu_event_ns_per_launch;
+  std::vector<double> stream_elapsed_ns_per_launch;
   std::vector<double> end_to_end_ns_per_launch;
 
   StatsSummary host_submit_ns_per_launch_stats;
-  StatsSummary gpu_event_ns_per_launch_stats;
+  StatsSummary stream_elapsed_ns_per_launch_stats;
   StatsSummary end_to_end_ns_per_launch_stats;
 };
 
@@ -105,8 +105,8 @@ struct StreamingBenchmarkResult {
   std::size_t vram_total_bytes = 0;
   float bias = 1.0f;
   ThreeWayTimingSamples timings;
-  std::vector<double> effective_bandwidth_gb_per_s_samples;   // SI: 1e9 bytes/s (from GPU event time)
-  std::vector<double> effective_bandwidth_gib_per_s_samples;  // IEC: 2^30 bytes/s (from GPU event time)
+  std::vector<double> effective_bandwidth_gb_per_s_samples;   // SI: 1e9 bytes/s (from stream elapsed time)
+  std::vector<double> effective_bandwidth_gib_per_s_samples;  // IEC: 2^30 bytes/s (from stream elapsed time)
   StatsSummary effective_bandwidth_gb_per_s_stats;
   StatsSummary effective_bandwidth_gib_per_s_stats;
   CorrectnessSummary correctness;

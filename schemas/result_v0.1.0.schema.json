@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/abhii734/CUDAmetry/schemas/result_v0.1.0.schema.json",
-  "title": "CUDAmetry Native Measurement Result v0.1.0",
+  "title": "CUDAmetry Native Measurement Result Schema v0.1.0",
+  "description": "Independent result-format schema version (0.1.0) emitted by CUDAmetry runner executables (e.g. app_version 0.0.1). Schema versions evolve independently of app_version according to JSON contract compatibility.",
   "type": "object",
   "required": [
     "schema_version",
@@ -116,31 +117,31 @@
       "properties": {
         "raw_per_batch": {
           "type": "object",
-          "required": ["host_submit_ns", "gpu_event_ms", "end_to_end_ns"],
+          "required": ["host_submit_ns", "stream_elapsed_ms", "end_to_end_ns"],
           "additionalProperties": false,
           "properties": {
             "host_submit_ns": { "type": "array", "minItems": 1, "items": { "type": "number" } },
-            "gpu_event_ms": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "stream_elapsed_ms": { "type": "array", "minItems": 1, "items": { "type": "number" } },
             "end_to_end_ns": { "type": "array", "minItems": 1, "items": { "type": "number" } }
           }
         },
         "per_launch_ns": {
           "type": "object",
-          "required": ["host_submit", "gpu_event", "end_to_end"],
+          "required": ["host_submit", "stream_elapsed", "end_to_end"],
           "additionalProperties": false,
           "properties": {
             "host_submit": { "type": "array", "minItems": 1, "items": { "type": "number" } },
-            "gpu_event": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+            "stream_elapsed": { "type": "array", "minItems": 1, "items": { "type": "number" } },
             "end_to_end": { "type": "array", "minItems": 1, "items": { "type": "number" } }
           }
         },
         "summary_per_launch_ns": {
           "type": "object",
-          "required": ["host_submit", "gpu_event", "end_to_end"],
+          "required": ["host_submit", "stream_elapsed", "end_to_end"],
           "additionalProperties": false,
           "properties": {
             "host_submit": { "$ref": "#/$defs/statsSummary" },
-            "gpu_event": { "$ref": "#/$defs/statsSummary" },
+            "stream_elapsed": { "$ref": "#/$defs/statsSummary" },
             "end_to_end": { "$ref": "#/$defs/statsSummary" }
           }
         }

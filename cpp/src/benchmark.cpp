@@ -24,34 +24,35 @@ void query_func_attr(const CudaDriverApi& api, CUfunction fn, CUfunction_attribu
 }
 
 Result<ThreeWayTimingSamples> finalize_three_way(std::vector<double> host_batch_ns,
-                                                 std::vector<double> gpu_batch_ms,
+                                                 std::vector<double> stream_batch_ms,
                                                  std::vector<double> e2e_batch_ns,
                                                  std::uint32_t launches_per_batch) {
   ThreeWayTimingSamples out;
   const double denom = static_cast<double>(launches_per_batch);
   out.host_submit_ns_per_batch = std::move(host_batch_ns);
-  out.gpu_event_ms_per_batch = std::move(gpu_batch_ms);
+  out.stream_elapsed_ms_per_batch = std::move(stream_batch_ms);
   out.end_to_end_ns_per_batch = std::move(e2e_batch_ns);
 
   out.host_submit_ns_per_launch.reserve(out.host_submit_ns_per_batch.size());
-  out.gpu_event_ns_per_launch.reserve(out.gpu_event_ms_per_batch.size());
+  out.stream_elapsed_ns_per_launch.reserve(out.stream_elapsed_ms_per_batch.size());
   out.end_to_end_ns_per_launch.reserve(out.end_to_end_ns_per_batch.size());
 
   for (size_t i = 0; i < out.host_submit_ns_per_batch.size(); ++i) {
     out.host_submit_ns_per_launch.push_back(out.host_submit_ns_per_batch[i] / denom);
-    out.gpu_event_ns_per_launch.push_back((out.gpu_event_ms_per_batch[i] * 1.0e6) / denom);
+    out.stream_elapsed_ns_per_launch.push_back((out.stream_elapsed_ms_per_batch[i] * 1.0e6) /
+                                               denom);
     out.end_to_end_ns_per_launch.push_back(out.end_to_end_ns_per_batch[i] / denom);
   }
 
   auto s_host = compute_stats(out.host_submit_ns_per_launch);
   if (!s_host) return s_host.error();
-  auto s_gpu = compute_stats(out.gpu_event_ns_per_launch);
-  if (!s_gpu) return s_gpu.error();
+  auto s_stream = compute_stats(out.stream_elapsed_ns_per_launch);
+  if (!s_stream) return s_stream.error();
   auto s_e2e = compute_stats(out.end_to_end_ns_per_launch);
   if (!s_e2e) return s_e2e.error();
 
   out.host_submit_ns_per_launch_stats = s_host.value();
-  out.gpu_event_ns_per_launch_stats = s_gpu.value();
+  out.stream_elapsed_ns_per_launch_stats = s_stream.value();
   out.end_to_end_ns_per_launch_stats = s_e2e.value();
   return out;
 }
@@ -317,8 +318,9 @@ Result<EmptyLaunchBenchmarkResult> run_empty_launch_benchmark(
       "Pre-batch cuStreamSynchronize; cuEventRecord(start) on idle stream; t0=QPC; B back-to-back "
       "cuLaunchKernel calls (no sync/events inside loop); t1=QPC; cuEventRecord(stop); "
       "cuStreamSynchronize; t2=QPC; cuEventElapsedTime(start,stop). host_submit=(t1-t0) measures "
-      "CPU API submission only, gpu_event measures GPU timeline between start/stop events "
-      "(including inter-launch GPU gaps when host submission is slower than execution), and "
+      "CPU API submission only; stream_elapsed measures the GPU stream interval between "
+      "start/stop events (including inter-launch GPU gaps whenever host submission is slower than "
+      "kernel execution — NOT isolated empty-kernel GPU execution latency); and "
       "end_to_end=(t2-t0) includes trailing event record + stream sync. Values are amortized over "
       "launches_per_batch; single-launch empty-kernel timing is not assumed reliable.";
   return res;
@@ -520,10 +522,11 @@ Result<StreamingBenchmarkResult> run_streaming_benchmark(
   bw_gb_samples.reserve(cfg.measured_batches);
   bw_gib_samples.reserve(cfg.measured_batches);
 
-  for (double batch_ms : timings_res.value().gpu_event_ms_per_batch) {
+  for (double batch_ms : timings_res.value().stream_elapsed_ms_per_batch) {
     if (batch_ms <= 0.0) {
       return make_error(ErrorCode::CudaDriverError,
-                        "Non-positive GPU event duration encountered during streaming benchmark");
+                        "Non-positive CUDA stream elapsed duration encountered during streaming "
+                        "benchmark");
     }
     const double seconds = batch_ms * 1.0e-3;
     const double total_batch_bytes =
@@ -559,8 +562,9 @@ Result<StreamingBenchmarkResult> run_streaming_benchmark(
       "Kernel-only timed loop using identical 3-way bracket as launch benchmark (cuEventRecord "
       "start/stop around iters_per_batch launches, QPC host submit and end-to-end). Allocation, "
       "deterministic init, HtoD copy (including dst sentinel -1.0f), compilation, DtoH readback, "
-      "and full host verification are outside the timed region. Effective bandwidth uses GPU "
-      "event elapsed time and algorithmic bytes (src read + dst write = 8 B/element/launch).";
+      "and full host verification are outside the timed region. Effective bandwidth uses "
+      "stream_elapsed (CUDA event interval) and algorithmic bytes (src read + dst write = "
+      "8 B/element/launch).";
   res.caveat =
       "Algorithmic effective bandwidth is NOT physical DRAM bandwidth. Cache effects, write-allocate "
       "/ read-for-ownership transactions, and ECC/alignment can make physical DRAM traffic differ "

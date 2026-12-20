@@ -66,6 +66,11 @@ class CudaDriverApi {
   CUresult (*cuLaunchKernel)(CUfunction, unsigned int, unsigned int, unsigned int, unsigned int,
                              unsigned int, unsigned int, unsigned int, CUstream, void**,
                              void**) = nullptr;
+  CUresult (*cuLaunchCooperativeKernel)(CUfunction, unsigned int, unsigned int, unsigned int,
+                                        unsigned int, unsigned int, unsigned int, unsigned int,
+                                        CUstream, void**) = nullptr;
+  CUresult (*cuOccupancyMaxActiveBlocksPerMultiprocessor)(int*, CUfunction, int,
+                                                          size_t) = nullptr;
 
  private:
   explicit CudaDriverApi(DynamicLibrary lib) : lib_(std::move(lib)) {}

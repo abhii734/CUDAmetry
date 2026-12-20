@@ -66,6 +66,12 @@ Result<CudaDriverApi> CudaDriverApi::load(
   CUDAMETRY_LOAD_REQ(cuEventDestroy_v2, "cuEventDestroy_v2");
 
   CUDAMETRY_LOAD_REQ(cuLaunchKernel, "cuLaunchKernel");
+  api.cuLaunchCooperativeKernel =
+      api.lib_.get_optional_symbol<decltype(api.cuLaunchCooperativeKernel)>(
+          "cuLaunchCooperativeKernel");
+  api.cuOccupancyMaxActiveBlocksPerMultiprocessor =
+      api.lib_.get_optional_symbol<decltype(api.cuOccupancyMaxActiveBlocksPerMultiprocessor)>(
+          "cuOccupancyMaxActiveBlocksPerMultiprocessor");
 
 #undef CUDAMETRY_LOAD_REQ
   return api;

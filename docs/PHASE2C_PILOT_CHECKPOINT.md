@@ -41,9 +41,10 @@ Added standalone target `cudametry-l2-probe` ([cpp/src/l2_probe_main.cpp](file:/
 
 ## What This Proves
 
-1. **Pass 1 misses L2, Pass 2 hits L2 (exact sector accounting, zero L1 contribution):**
-   - `cg` Pass 1: `L1_hit = 0`, `L1_miss = 8,192`, `TEX_rh = 0`, `TEX_rm = 8,192`.
-   - `cg` Pass 2 delta (`p2 - p1`): `L1_ld = +8,192`, `L1_hit = 0`, `L1_miss = +8,192`, **`TEX_rh = +8,192` (`100.0%` hit in L2)**, **`TEX_rm = 0`**, **`fill_dev = 0`**, **`dram_r = 0 B`**.
+1. **Pass 1 misses L2, Pass 2 differential shows L2 hits (explicit L1 bypass; differential evidence):**
+   - `cg` Pass 1: `L1_ld = 8,192`, `L1_hit = 0`, `L1_miss = 8,192`, `TEX_rh = 0`, `TEX_rm = 8,192`.
+   - `cg` Pass 2 relative to the one-pass control (`p2 - p1` — **differential evidence, not a separately isolated second-pass hardware-counter measurement**): the two-pass capture showed an incremental `8,192` TEX-source L2 read hits (`TEX_rh = +8,192`) and zero incremental TEX-source read misses (`TEX_rm = 0`), with `L1_ld = +8,192`, `L1_hit = 0`, `L1_miss = +8,192`, and no additional measured DRAM read traffic on the initial capture (`dram_r = 0 B`; `fill_dev = 0`; repeats `rep1..3` yielded `dram_r` deltas of `-896 / +512 / +384 B` and `fill_dev` deltas of `-31 / +13 / +12` sectors around `p1`).
+   - **L1 counter wording note:** Explicit `ld.global.cg.f32` loads bypass L1, and the observed L1 hit count is zero (`L1_hit = 0`, `L1_miss = 16,384` in two-pass captures). Do not interpret this as "zero L1 involvement": request-source and cache-lookup counters represent different stages.
    - Duration: Pass 1 `~100.8 µs`, Pass 2 incremental `~53.8 µs` (`154.5 - 100.8 µs`, ~`1.87×` shorter when served from L2 on 1 SM).
    - `default` and `nc` matched `cg` on `256 KiB` single-CTA (`L1_hit = 0`) because `256 KiB` exceeds one SM's L1 capacity; `cg` remains required for smaller footprints (`< 128 KiB`) where L1 could serve Pass 2.
 2. **The earlier `~2.5–3.3%` extra read-lookup count is resolved:**
@@ -61,4 +62,4 @@ Added standalone target `cudametry-l2-probe` ([cpp/src/l2_probe_main.cpp](file:/
 ## Readiness for Phase 2C.4 / 2C.5
 
 With single-CTA `ld.global.cg` two-pass L2 residency verified to the exact sector:
-- Next step (**2C.4**): validate a cooperative multi-CTA grid (`cuLaunchCooperativeKernel`, GA107 supports `CU_DEVICE_ATTRIBUTE_COOPERATIVE_LAUNCH = 1`) with `grid.sync()` (or explicit atomic barrier) so Pass 1 completes globally before Pass 2 begins across SMs, **then** run (**2C.5**) the working-set sweep (`64 KiB` → `256 MiB`, fine spacing `768 / 896 / 1024 / 1152 / 1280 KiB / 1.5–4 MiB`) using `srcunit_tex` read hit/miss counters, `dram_r/w`, `fill_dev`, full footprint fields, and repeated captures to expose transient spikes.
+- Next step (**2C.4**): validate a cooperative multi-CTA grid (`cuLaunchCooperativeKernel`, GA107 supports `CU_DEVICE_ATTRIBUTE_COOPERATIVE_LAUNCH = 1`) with Cooperative Groups `grid.sync()` so Pass 1 completes globally before Pass 2 begins across SMs (see [PHASE2C4_COOP_CHECKPOINT.md](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/docs/PHASE2C4_COOP_CHECKPOINT.md)), **then** run (**2C.5**) the working-set sweep (`64 KiB` → `256 MiB`, fine spacing `768 / 896 / 1024 / 1152 / 1280 KiB / 1.5–4 MiB`) using `srcunit_tex` read hit/miss counters, `dram_r/w`, `fill_dev`, full footprint fields, and repeated captures to expose transient spikes.

@@ -2,11 +2,11 @@
 
 **Status:** Complete (`160/160` captures at `profiler__replayer_passes = 1.0`, `0` non-single-pass captures, `0` missing metrics, all schema-validated); stopped for review before any broader NCU sweep or Phase 2D.
 **Branch:** `phase2/ncu-memory-hierarchy` (continuing from `117cc85`; nothing pushed or tagged).
-**Local artifacts (gitignored):** `benchmarks/results/phase2c5_full/{ncu_single_probe,ncu_pair_probe,ncu_transition}/` and plots `benchmarks/results/phase2c5_full/plots/{ncu_single_pass_transition,write_only_alg_write_ratio}.png`.
+**Published sanitized evidence:** [ncu_transition_160_sanitized.json](../benchmarks/reference/phase2/ncu_transition_160_sanitized.json), representative raw CSV fixtures in [csv_fixtures/](../benchmarks/reference/phase2/csv_fixtures/), [ncu_single_pass_transition.png](../benchmarks/reference/phase2/plots/ncu_single_pass_transition.png), and [write_only_alg_write_ratio.png](../benchmarks/reference/phase2/plots/write_only_alg_write_ratio.png). Original binary `.ncu-rep` files remain archived locally in gitignored `benchmarks/results/`.
 
 ## 1. Persisting-L2 Context & Stream Policy Audit
 
-Added optional Driver API symbol loads for `cuCtxGetLimit` and `cuStreamGetAttribute` in [cuda_driver.hpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/include/cudametry/cuda_driver.hpp) and [cuda_driver.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/cuda_driver.cpp), and recorded `l2_policy` directly in [l2_sweep_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/l2_sweep_main.cpp):
+Added optional Driver API symbol loads for `cuCtxGetLimit` and `cuStreamGetAttribute` in [cuda_driver.hpp](../cpp/include/cudametry/cuda_driver.hpp) and [cuda_driver.cpp](../cpp/src/cuda_driver.cpp), and recorded `l2_policy` directly in [l2_sweep_main.cpp](../cpp/src/l2_sweep_main.cpp):
 
 | Query | Value |
 |---|---:|

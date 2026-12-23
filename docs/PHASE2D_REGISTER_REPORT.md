@@ -2,12 +2,12 @@
 
 **Status:** **RESOLVED empirically** across `6` kernels using identical NVRTC PTX and `ptxas`-assembled cubin binaries (`Driver JIT` == `cubin` across every single kernel).
 **Branch:** `phase2/ncu-memory-hierarchy` (continuing from `534e5e0`; nothing pushed or tagged).
-**Local artifacts (gitignored):** `benchmarks/results/phase2d_regs/` (raw `.ptx`, `.cubin`, `ptxas.log`, `cuobjdump_resources.txt`, `cuobjdump_sass.txt`, `nvdisasm_info.txt`, `.ncu-rep`, `.csv`, `rf_check.*`, `phase2d_summary.json`).
+**Published sanitized evidence:** [phase2d_registers_summary_sanitized.json](../benchmarks/reference/phase2/phase2d_registers_summary_sanitized.json) and [phase2d_probe_affine_cubin.csv](../benchmarks/reference/phase2/csv_fixtures/phase2d_probe_affine_cubin.csv). Raw `.ptx`, `.cubin`, `ptxas.log`, `cuobjdump`, `nvdisasm`, and `.ncu-rep` binaries remain archived locally in gitignored `benchmarks/results/phase2d_regs/`.
 
 ## Tool & Compilation Chain (Exact Same Binary Verified)
 
-- **Probe:** [cpp/src/reg_probe_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/reg_probe_main.cpp) (`cudametry-reg-probe`, compiled with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`, zero warnings).
-- **Orchestrator:** [scripts/run_phase2d_registers.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/scripts/run_phase2d_registers.py).
+- **Probe:** [cpp/src/reg_probe_main.cpp](../cpp/src/reg_probe_main.cpp) (`cudametry-reg-probe`, compiled with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`, zero warnings).
+- **Orchestrator:** [scripts/run_phase2d_registers.py](../scripts/run_phase2d_registers.py).
 - **Compiler & binary tools:** NVRTC `13.0` (`--gpu-architecture=compute_86 --std=c++20`, trailing NUL from `nvrtcGetPTX` stripped before passing standalone PTX to `ptxas`), `D:\bin\ptxas.exe` (`V13.0.88`, `-v -arch=sm_86`), `D:\bin\cuobjdump.exe` (`V13.0.85`), `D:\bin\nvdisasm.exe` (`V13.0.85`), Driver `581.83`, Nsight Compute `2025.3.1.0` (`--clock-control base`).
 - **Identity verification:** Every kernel was executed in **two** modes — `ptx_driver_jit` (exact saved `.ptx` loaded via `cuModuleLoadDataEx`) and `cubin_exact` (exact `ptxas`-assembled `.cubin` loaded via `cuModuleLoadDataEx`). Both passed exact correctness checks and produced **identical** `CU_FUNC_ATTRIBUTE_NUM_REGS`, `launch__registers_per_thread`, and `launch__registers_per_thread_allocated` values on **6/6** kernels.
 
@@ -55,4 +55,6 @@
 
 - **Why `EIATTR_REGCOUNT == max_R_index + 3` across all 6/6 kernels** (exact `2`-register difference between `0..max_R_index` and `EIATTR_REGCOUNT`): recorded verbatim without asserting an undocumented internal slot assignment.
 - **Why NCU `launch__registers_per_thread` applies a floor of `16` on `sm_86`** (even though `EIATTR_REGCOUNT` is `4, 10, 12, 15` and `18/19` remain unrounded): empirically verified on `6/6` kernels; aligns with the `512`-register/warp (`16 × 32`) minimum allocation shown by `empty`, though NVIDIA's internal driver/profiler launch-record mapping is not assumed without source confirmation.
-- **Previously observed `12 vs 16` (`probe_affine`) and `10 vs 16` (`streaming_copy_add`) vs `18 vs 18` (`coop_read_cg`) discrepancy:** **closed** — the two tools report `EIATTR_REGCOUNT` (`12, 10, 18`) versus the `max(16, EIATTR_REGCOUNT)` launch metric (`16, 16, 18`) on the exact same compiled kernel binary.
+- **Important distinction:** Do **not** describe all NCU register metrics as interchangeable with the rounded compiler count. Preserve `CU_FUNC_ATTRIBUTE_NUM_REGS`, `launch__registers_per_thread`, and `launch__registers_per_thread_allocated` separately alongside launch configuration (`grid`, `block`, `thread_count`).
+- **Previously observed `12 vs 16` (`probe_affine`), `10 vs 16` (`streaming_copy_add`), and `18 vs 18` (`coop_read_cg`) discrepancy:** **closed** — the Driver API reports `EIATTR_REGCOUNT` (`12, 10, 18`), NCU `launch__registers_per_thread` reports `max(16, EIATTR_REGCOUNT)` (`16, 16, 18`), and NCU `launch__registers_per_thread_allocated` reflects the `512` regs/warp minimum / `256` regs/warp step divided by block threads (`16, 16, 24` at `block=256`; `512` for `empty` at `block=1`).
+- **Residual unexplained metadata:** `EIATTR_REGCOUNT == max_R_index + 3` (`+2` extra registers beyond `R0..max_R`) across all 6/6 kernels remains explicitly unexplained; no undocumented hardware slot assignment is asserted.

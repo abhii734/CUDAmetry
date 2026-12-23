@@ -1,0 +1,117 @@
+{
+  "schema_version": "0.1.0",
+  "dataset_id": "cudametry-phase2-reference-rtx2050",
+  "hardware": {
+    "gpu_model": "NVIDIA GeForce RTX 2050 Laptop GPU",
+    "chip": "GA107",
+    "compute_capability": "8.6",
+    "sm_count": 16,
+    "vram_bytes": 4294443008,
+    "nominal_l2_bytes": 1048576,
+    "ctx_persisting_l2_limit_default_bytes": 196608,
+    "stream_access_policy_window_default_bytes": 0,
+    "driver_model": "WDDM",
+    "max_power_watts": 50,
+    "memory_bus_width_bits": 64
+  },
+  "software": {
+    "os": "Windows 11 Home Single Language x64 (10.0.26300)",
+    "nvidia_driver": "581.83 (CUDA Driver API 13.0)",
+    "cuda_toolkit": "13.0.3",
+    "nvrtc": "13.0.88",
+    "ptxas": "V13.0.88",
+    "cuobjdump_nvdisasm": "V13.0.85",
+    "nsight_compute": "2025.3.1.0 (build 36398880)",
+    "host_compiler": "WinLibs GCC 16.2.0 (MinGW-w64 x86_64-ucrt-posix-seh)",
+    "python": "3.13.14"
+  },
+  "methodology_summary": {
+    "unprofiled_sweep": "460/460 randomized paired runs (64 KiB - 256 MiB, n=5 reps, seed=20261223), disjoint 16 MiB clock precondition (NOT cold-cache), SM clocks 1455-1860 MHz (not fixed), 54-63 C.",
+    "ncu_transition": "160/160 single-pass NCU captures (768 KiB - 1.25 MiB, seed=20261224, --replay-mode kernel --cache-control all --clock-control base). Independent read_H/read_M/write_WH/write_WM streams.",
+    "register_forensics": "6 kernels verified identically via Driver-JIT PTX and ptxas-assembled cubin; preserves CU_FUNC_ATTRIBUTE_NUM_REGS, launch__registers_per_thread, and launch__registers_per_thread_allocated separately.",
+    "local_only_archives": "Full binary .ncu-rep files, raw unredacted logs, and Phase 2B/2B.1/2C pilot captures remain archived locally in gitignored benchmarks/results/."
+  },
+  "sanitization": {
+    "redacted": [
+      "local Windows user and cloud-sync folder paths",
+      "GPU UUID",
+      "local drive roots"
+    ],
+    "preserved": [
+      "raw numeric samples",
+      "metric IDs and units",
+      "en-IN CSV grouping",
+      "anomalous captures"
+    ]
+  },
+  "reproduction_commands": [
+    "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++",
+    "cmake --build build --parallel",
+    "python scripts/run_phase2c5_full_unprofiled.py",
+    "python scripts/run_phase2c5_ncu_transition.py",
+    "python scripts/analyze_phase2c5_full.py",
+    "python scripts/run_phase2d_registers.py"
+  ],
+  "artifacts": [
+    {
+      "path": "csv_fixtures/phase2d_probe_affine_cubin.csv",
+      "bytes": 11913,
+      "sha256": "dbe2902e4568def224e3c87684f7ba4cf6e0bb0359e4192bedd465ba3382d604"
+    },
+    {
+      "path": "csv_fixtures/read_H_1024k_p2_rep1.csv",
+      "bytes": 13526,
+      "sha256": "3829609427656bb9bae4f21b023b64c53779afbf017af82ccf001998f1b0ad88"
+    },
+    {
+      "path": "csv_fixtures/read_M_1024k_p2_rep1.csv",
+      "bytes": 13533,
+      "sha256": "e25aaef5847aa008ee179dfa1b2e5a61e1786720daf3015d9a2ef089790cb1c1"
+    },
+    {
+      "path": "csv_fixtures/read_M_1024k_p2_rep3.csv",
+      "bytes": 13528,
+      "sha256": "da1683bfca20d65ab6542ae2e57d70666d00267e5bfe02aef854d5d414e16e04"
+    },
+    {
+      "path": "csv_fixtures/write_WH_1024k_p2_rep1.csv",
+      "bytes": 13020,
+      "sha256": "6803d480ea030f2186f9069455e38784cf03db3ec117822b2b554c45d769c0dd"
+    },
+    {
+      "path": "ncu_transition_160_sanitized.json",
+      "bytes": 194260,
+      "sha256": "c09d51c0c764b816a92b0fa44adf74a1935d27628ade20ad8da1b12985e1904b"
+    },
+    {
+      "path": "phase2d_registers_summary_sanitized.json",
+      "bytes": 28607,
+      "sha256": "303fa9eb479b9c72c45b0ecf300bcc5a5da013a49361bffa3f387889228d2c72"
+    },
+    {
+      "path": "plots/ncu_single_pass_transition.png",
+      "bytes": 101205,
+      "sha256": "48a1d07e486e6298b1d98c46a2e9038cef91a592b5a640743869cefe006c8d71"
+    },
+    {
+      "path": "plots/timing_distributions_read_cg.png",
+      "bytes": 124709,
+      "sha256": "eb84893ba1b8665fc679ecca790b3af835095c3eae8d6befbd33ed09890c39a2"
+    },
+    {
+      "path": "plots/unprofiled_working_set_sweep.png",
+      "bytes": 236848,
+      "sha256": "97f5ee072704e69838131dfe296623ed460e3113d833225169347af3e49bff48"
+    },
+    {
+      "path": "plots/write_only_alg_write_ratio.png",
+      "bytes": 75018,
+      "sha256": "6feb62577324890222dd1ed0684ff178f8a405da37b962976b6dded06410be08"
+    },
+    {
+      "path": "unprofiled_460_sanitized.json",
+      "bytes": 1058965,
+      "sha256": "5819a41eb1bcc53f26c49a419d55aa0d13a315d4c3ee4a144d5cfe733839dd6e"
+    }
+  ]
+}

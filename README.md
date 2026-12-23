@@ -2,7 +2,7 @@
 
 GPU Performance Characterization & Bottleneck Diagnosis Toolkit.
 
-**Current milestone:** `v0.0.1` — Native Measurement Prototype (Phase 1 complete).
+**Current milestone:** Phase 1 (`v0.0.1`) and Phase 2 (Nsight Compute integration, L2-to-DRAM characterization, and register resource forensics) complete on **`NVIDIA GeForce RTX 2050 Laptop GPU` (`GA107`, SM `8.6`, Windows 11 WDDM)**. Cross-architecture validation is not yet established.
 
 CUDAmetry complements DeepCore: instead of replacing NVIDIA Nsight Compute or Nsight Systems, it builds a reproducible experimental runner that separates `host_submit`, `stream_elapsed`, and `end_to_end` timing, preserves raw measurement samples, and documents assumptions and limitations explicitly.
 
@@ -18,11 +18,16 @@ Implemented:
 - Global-memory streaming copy-add benchmark (`128 MiB` total device buffers default = `128×` GA107 `1 MiB` L2, full element-by-element verification outside timed region, documented algorithmic effective bandwidth).
 - Versioned RFC 8259 JSON output (`schema_version: 0.1.0`, versioned independently of `app_version: 0.0.1`) validated against [schemas/result_v0.1.0.schema.json](schemas/result_v0.1.0.schema.json).
 
+Implemented (Phase 2 — Nsight Compute & Memory Hierarchy Characterization):
+- Explicit-path Nsight Compute CLI (`ncu 2025.3.1.0`) adapter with `.ncu-rep` and raw CSV preservation, locale-safe CSV parsing (incl. Windows `en-IN` grouping), and schema-validated output ([schemas/ncu_profile_v0.1.0.schema.json](schemas/ncu_profile_v0.1.0.schema.json)).
+- Controlled single-CTA (`cudametry-l2-probe`) and cooperative multi-CTA (`cudametry-l2-coop-probe`, `cudametry-l2-sweep`) `ld.global.cg.f32` L2 reuse experiments plus a zero-data cooperative barrier control (`barrier_ctrl`), `write_only` control, and untouched Phase 1 `copy_add` control.
+- Full randomized unprofiled working-set sweep (`64 KiB`–`256 MiB`, `460/460` correct, `n = 5` paired reps, disjoint `16 MiB` clock precondition) and `160/160` single-pass (`profiler__replayer_passes = 1.0`) NCU transition-region captures (`768 KiB`–`1.25 MiB`).
+- Register forensic tool (`cudametry-reg-probe`) reconciling NVRTC PTX, `ptxas`, `cuobjdump`, `nvdisasm`, Driver API `CU_FUNC_ATTRIBUTE_NUM_REGS`, and NCU register metrics on identical binaries.
+
 Deferred to later phases:
-- Nsight Compute (`ncu`) orchestration & metric normalization (Phase 2).
-- Full memory-hierarchy sweeps (L2 vs DRAM, strided access), CUDA Graph replay, and host–GPU transfer benchmarks.
+- Phase 3: latency, eligible warps, scheduler issue activity, and occupancy interaction on `GA107`.
 - Analysis engine, Roofline model, and automated bottleneck classification.
-- Shared-memory bank conflicts, register-pressure/occupancy sweeps, CUPTI, and web dashboard.
+- CUDA Graph replay, host–GPU transfer benchmarks, shared-memory bank conflicts, CUPTI, and web dashboard.
 
 ## Tested Environment (Frozen Baseline)
 
@@ -66,7 +71,11 @@ Override CUDA headers manually if needed: `-DCUDAMETRY_CUDA_INCLUDE_DIR=<path-to
 # C++ unit tests (offline, no GPU required)
 ctest --test-dir build --output-on-failure
 
-# Python GPU integration & JSON schema tests (runs on actual GPU)
+# Python offline unit tests (no GPU required)
+$env:PYTHONPATH = "src"
+python -m pytest tests/unit -v
+
+# Python GPU integration & JSON schema tests (runs on actual RTX 2050 GPU)
 python -m pytest tests/integration/test_runner_gpu.py -v
 ```
 
@@ -93,6 +102,46 @@ Values shown are medians across 30 measured batches.
 - **Interpretation (bandwidth):** Streaming throughput is **stream-interval effective bandwidth** computed from **algorithmic bytes** (`8 B/element/launch`, `128 MiB` total device buffers) divided by `stream_elapsed` (not isolated kernel throughput, and not physical DRAM counter bandwidth). For large default buffers, host submission gaps are small relative to kernel runtime, but short or L2-resident configurations can include gap overhead.
 
 See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Phase 2 Research Summary (`RTX 2050`, `GA107` / SM `8.6`, WDDM)
+
+Sanitized, auditable evidence lives in [benchmarks/reference/phase2/](benchmarks/reference/phase2/) ([manifest.json](benchmarks/reference/phase2/manifest.json), all `460` unprofiled runs with raw timing samples, all `160` single-pass NCU transition captures, Phase 2D register summary, `5` representative raw CSV fixtures, and `4` plots). Original binary `.ncu-rep` files remain archived locally.
+
+### 1. L2-to-DRAM Working-Set Transition ([Full Unprofiled Report](docs/PHASE2C5_FULL_SWEEP_REPORT.md) · [NCU Transition Report](docs/PHASE2C5_NCU_TRANSITION_REPORT.md))
+
+The RTX 2050's L2 behavior changes progressively around the nominal `1 MiB` capacity depending on workload and access pattern (`16` cooperative CTAs does not verify `16`-SM participation; default context `CU_LIMIT_PERSISTING_L2_CACHE_SIZE = 192 KiB`, `CU_STREAM_ATTRIBUTE_ACCESS_POLICY_WINDOW.num_bytes = 0`):
+- **`768 KiB`:** mostly L2-resident (`read_H` `p2 - p1`: `99.6–100.2%`, `read_M` `p2 - p1`: `0.0–1.2%`).
+- **`896 KiB`:** mostly L2-resident (`read_H`: `99.1–100.1%`, `read_M`: `0.0–3.3%`, plus one flagged non-TEX fill spike at `37.5%`).
+- **`1 MiB`:** empirical transition region with partial, run-dependent eviction (`read_H`: `82.6–98.2%` across `5/5` clean captures; `read_M`: `5.8–11.0%` across `4/5` clean captures, plus one flagged spike where `p2_fill = 78,997 > L1_ld = 65,711`).
+- **`1.125–1.25 MiB`:** miss-dominated (`20/20` captures at `read_H`: `0.0–0.4%`, `read_M`: `99.8–100.0%`).
+- **Workload-specific throughput step:** `read_cg p2` algorithmic rate (decimal GB/s, **not** physical DRAM bandwidth; SM clocks `1455–1860 MHz`) fell from `60.65 GB/s` (`1 MiB`) to `37.79 GB/s` (`1.125 MiB`, **`-37.7%`**). `copy_add` (`alloc = 2N`) stepped between `buf = 512 KiB` (`1 MiB` total touched) and `buf = 768 KiB` (`1.5 MiB` total touched).
+- **Large-working-set algorithmic rates (`32–256 MiB`, workload-dependent):** `read_cg` `48–55 GB/s`, `copy_add` `103–104 GB/s`, `write_only` `106–109 GB/s`.
+- **Write traffic accounting:** Against **total** algorithmic writes across all passes (`2N` for `p2`), `write_only` measured `0.38–0.97×` `dram__bytes_write.sum` (no `2×` write amplification; bimodal flush clustering preserved as unresolved).
+- **Single-pass NCU constraint:** `(TEX_rh, TEX_rm)` and `(L2_wh, L2_wm)` force `3`-pass replay on GA107 and cannot be summed across multi-pass runs near capacity; Phase 2C.5 uses independent `1`-pass streams (`read_H`, `read_M`, `write_WH`, `write_WM`).
+
+![Phase 2C.5 Unprofiled Working-Set Sweep vs Total Touched Footprint](benchmarks/reference/phase2/plots/unprofiled_working_set_sweep.png)
+
+![Phase 2C.5 Single-Pass NCU Transition Study](benchmarks/reference/phase2/plots/ncu_single_pass_transition.png)
+
+### 2. Register Resource Forensics ([Register Report](docs/PHASE2D_REGISTER_REPORT.md))
+
+Tested on `6` kernels using **both** Driver-JIT-from-PTX and identical `ptxas -v -arch=sm_86`-assembled cubins (exact match across both paths):
+
+| Kernel (`grid × block`) | `ptxas` / `EIATTR_REGCOUNT` / Driver `NUM_REGS` | NCU `launch__registers_per_thread` | NCU `launch__registers_per_thread_allocated` | `occ_limit_registers` |
+|---|---:|---:|---:|---:|
+| `cudametry_empty` (`1×1`) | `4` | `16` | `512` | `128` |
+| `cudametry_streaming_copy_add_f32` (`4×256`) | `10` | `16` | `16` | `16` |
+| `cudametry_probe_affine_f32` (`4×256`) | `12` | `16` | `16` | `16` |
+| `cudametry_l2_coop_barrier_ctrl` (`16×256`) | `15` | `16` | `16` | `16` |
+| `cudametry_l2_coop_read_cg` (`16×256`) | `18` | `18` | `24` | `10` |
+| `cudametry_l2_coop_read_default` (`16×256`) | `19` | `19` | `24` | `10` |
+
+- `CU_FUNC_ATTRIBUTE_NUM_REGS` (compiler/ELF `EIATTR_REGCOUNT`), `launch__registers_per_thread` (empirically `max(16, EIATTR_REGCOUNT)` across `6/6`), and `launch__registers_per_thread_allocated` (`512` regs/warp minimum, `256` regs/warp step divided by block threads) are **distinct metrics** and are never treated as interchangeable.
+- Residual unexplained metadata: `EIATTR_REGCOUNT == max_R_index + 3` (`+2` registers beyond `R0..max_R`) across all `6/6` kernels.
+
+### Phase 2 Checkpoint Reports
+
+- [PHASE2B_CHECKPOINT.md](docs/PHASE2B_CHECKPOINT.md) · [PHASE2B1_CHECKPOINT.md](docs/PHASE2B1_CHECKPOINT.md) · [PHASE2C_PILOT_CHECKPOINT.md](docs/PHASE2C_PILOT_CHECKPOINT.md) · [PHASE2C4_COOP_CHECKPOINT.md](docs/PHASE2C4_COOP_CHECKPOINT.md) · [PHASE2C5_PILOT_CHECKPOINT.md](docs/PHASE2C5_PILOT_CHECKPOINT.md) · [PHASE2C5_FULL_SWEEP_REPORT.md](docs/PHASE2C5_FULL_SWEEP_REPORT.md) · [PHASE2C5_NCU_TRANSITION_REPORT.md](docs/PHASE2C5_NCU_TRANSITION_REPORT.md) · [PHASE2D_REGISTER_REPORT.md](docs/PHASE2D_REGISTER_REPORT.md)
 
 ## License
 

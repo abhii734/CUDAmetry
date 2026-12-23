@@ -6,7 +6,7 @@
 
 ## Target & Cooperative Launch Configuration
 
-Added standalone target `cudametry-l2-coop-probe` ([cpp/src/l2_coop_probe_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/l2_coop_probe_main.cpp)) reusing `cudametry_core`, plus optional Driver API symbol loading for `cuLaunchCooperativeKernel` and `cuOccupancyMaxActiveBlocksPerMultiprocessor` in [cuda_driver.hpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/include/cudametry/cuda_driver.hpp) and [cuda_driver.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/cuda_driver.cpp).
+Added standalone target `cudametry-l2-coop-probe` ([cpp/src/l2_coop_probe_main.cpp](../cpp/src/l2_coop_probe_main.cpp)) reusing `cudametry_core`, plus optional Driver API symbol loading for `cuLaunchCooperativeKernel` and `cuOccupancyMaxActiveBlocksPerMultiprocessor` in [cuda_driver.hpp](../cpp/include/cudametry/cuda_driver.hpp) and [cuda_driver.cpp](../cpp/src/cuda_driver.cpp).
 
 - **GPU:** RTX 2050 Laptop GPU (`GA107`, SM `8.6`, `16` SMs, `4 GiB` VRAM, nominal `1 MiB` L2, WDDM).
 - **Grid / Block:** `grid_x = 16`, `block_x = 256` (`4,096` threads total; `16` cooperative CTAs on a `16`-SM GPU — note CUDA does not let applications verify or guarantee one CTA per SM, so this is not described as a verified `16`-SM run).
@@ -48,7 +48,7 @@ Added standalone target `cudametry-l2-coop-probe` ([cpp/src/l2_coop_probe_main.c
 | `cg_16cta_256k_p2_rep2` | `16,430` | `0` | `16,430` | `8,541` | `8,380` | `8,238` | **`8,192`** | `400` | `525` | `0` | `8,381` | `268,160` | `13,312` | `16,288` |
 | `cg_16cta_256k_p2_rep3` | `16,428` | `0` | `16,428` | `8,541` | `8,380` | `8,236` | **`8,192`** | `400` | `525` | `0` | `8,381` | `268,288` | `18,176` | `16,352` |
 
-*(Metric aliases match [PHASE2C_PILOT_CHECKPOINT.md](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/docs/PHASE2C_PILOT_CHECKPOINT.md): `L1_*` = `l1tex__t_sectors_pipe_lsu_mem_global_op_ld*`, `L2_rh/rm` = `lts__t_sectors_op_read_lookup_{hit,miss}.sum`, `TEX_rh/rm` = `lts__t_sectors_srcunit_tex_op_read_lookup_{hit,miss}.sum`, `GCC` = `lts__t_sectors_srcunit_gcc.sum`, `L2_wh/wm` = `lts__t_sectors_op_write_lookup_{hit,miss}.sum`, `fill_dev` = `lts__d_sectors_fill_device.sum`, `dram_r/w` = `dram__bytes_{read,write}.sum`, `dur` = `gpu__time_duration.sum`. Clocks under `--clock-control base`: SM `1.156–1.159 GHz`, DRAM `6.936–6.973 GHz`.)*
+*(Metric aliases match [PHASE2C_PILOT_CHECKPOINT.md](PHASE2C_PILOT_CHECKPOINT.md): `L1_*` = `l1tex__t_sectors_pipe_lsu_mem_global_op_ld*`, `L2_rh/rm` = `lts__t_sectors_op_read_lookup_{hit,miss}.sum`, `TEX_rh/rm` = `lts__t_sectors_srcunit_tex_op_read_lookup_{hit,miss}.sum`, `GCC` = `lts__t_sectors_srcunit_gcc.sum`, `L2_wh/wm` = `lts__t_sectors_op_write_lookup_{hit,miss}.sum`, `fill_dev` = `lts__d_sectors_fill_device.sum`, `dram_r/w` = `dram__bytes_{read,write}.sum`, `dur` = `gpu__time_duration.sum`. Clocks under `--clock-control base`: SM `1.156–1.159 GHz`, DRAM `6.936–6.973 GHz`.)*
 
 ### Paired Differentials (`p2_repK - p1_repK`)
 

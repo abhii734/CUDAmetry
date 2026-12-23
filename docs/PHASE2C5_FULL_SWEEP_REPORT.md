@@ -6,7 +6,7 @@
 
 ## Experimental Protocol
 
-- **Script / Seed:** [scripts/run_phase2c5_full_unprofiled.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/scripts/run_phase2c5_full_unprofiled.py) (`seed = 20261223`, `n = 5` interleaved paired repetitions per configuration, randomized `(p1, p2)` vs `(p2, p1)` pair order inside each replicate).
+- **Script / Seed:** [scripts/run_phase2c5_full_unprofiled.py](../scripts/run_phase2c5_full_unprofiled.py) (`seed = 20261223`, `n = 5` interleaved paired repetitions per configuration, randomized `(p1, p2)` vs `(p2, p1)` pair order inside each replicate).
 - **Clock preconditioning:** Executed one disjoint `16 MiB` (`> 1 MiB` nominal L2) `read_cg` scratch process (`20` warmup, `20` measured) before `idx=000`, advancing the GPU from P8 (`210 MHz`, `53 °C`) so **0/460** timed runs started below `1455 MHz`.
   - **Cache-state caveat:** Each timed run executes in a fresh process with HtoD initialization and `10` warmup launches before `20` measured launches. **Do NOT describe these runs as cold-cache measurements.**
 - **Workloads & explicit footprint accounting (`grid_x = 16`, `block_x = 256` for cooperative kernels):**
@@ -16,8 +16,9 @@
   - `copy_add` (untouched Phase 1 `cudametry-runner.exe`, `1` pass): `read_fp = N`, `write_fp = N`, `alloc = touched = 2N`.
 - **Telemetry across all 460 runs:** Temperature `54–63 °C`, SM clock (before) `1455–1860 MHz` (`0` runs `< 1400 MHz`).
 - **Timing separation:** `host_submit`, `stream_elapsed`, and `end_to_end` are preserved separately in every per-run JSON (`benchmarks/results/phase2c5_full/unprofiled/`, gitignored). For small microsecond kernels, idle-stream `stream_elapsed` includes launch/scheduling overhead and must not be substituted for NCU `gpu__time_duration.sum`.
-- **Plots:** `benchmarks/results/phase2c5_full/plots/unprofiled_working_set_sweep.png` (plotted against **total unique touched footprint** `read_fp + write_fp` with `n = 5` min–max spread bars so `copy_add`'s `2N = 1 MiB` aligns cleanly with the nominal L2 line; `2N` algorithmic traffic for `p2` remains distinct from unique touched footprint) and `benchmarks/results/phase2c5_full/plots/timing_distributions_read_cg.png` (*Phase 2C.5 — Per-Repetition Timing Medians (n=5)*, with median bars and min–max whiskers).
-- **Non-fixed-clock caveat:** Observed SM clocks spanned `1455–1860 MHz`; these are not fixed-frequency measurements, and `read_cg p2` dropping from `60.65 GB/s` (`1 MiB`) to `37.79 GB/s` (`1.125 MiB`, **`-37.7%`**) should always be read alongside clock/telemetry metadata.
+- **Published sanitized evidence:** [unprofiled_460_sanitized.json](../benchmarks/reference/phase2/unprofiled_460_sanitized.json) (includes raw per-launch timing samples across all 460 runs) and [manifest.json](../benchmarks/reference/phase2/manifest.json).
+- **Plots:** [unprofiled_working_set_sweep.png](../benchmarks/reference/phase2/plots/unprofiled_working_set_sweep.png) (plotted against **total unique touched footprint** `read_fp + write_fp` with `n = 5` min–max spread bars so `copy_add`'s `2N = 1 MiB` aligns cleanly with the nominal L2 line; `2N` algorithmic traffic for `p2` remains distinct from unique touched footprint) and [timing_distributions_read_cg.png](../benchmarks/reference/phase2/plots/timing_distributions_read_cg.png) (*Phase 2C.5 — Per-Repetition Timing Medians (n=5)*, with median bars and min–max whiskers).
+- **Non-fixed-clock caveat:** Observed SM clocks spanned `1455–1860 MHz`; these are not fixed-frequency measurements, and `read_cg p2` dropping from `60.65 GB/s` (`1 MiB`) to `37.79 GB/s` (`1.125 MiB`, **`-37.7%`**) on RTX 2050 `GA107` / SM `8.6` is a workload-specific observation (not a universal L2 boundary result) and should always be read alongside clock/telemetry metadata.
 
 ## Key Control & Working-Set Results (Decimal GB/s, Median of `n = 5` Per-Rep Medians)
 
@@ -58,5 +59,5 @@
 
 ## Missing / Deferred Note
 
-- All `460` raw JSON files and `benchmarks/results/phase2c5_full/unprofiled_summary.json` are preserved locally (gitignored).
-- Unprofiled runs do not measure hardware DRAM traffic or L2 hit/miss counts; see [PHASE2C5_NCU_TRANSITION_REPORT.md](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/docs/PHASE2C5_NCU_TRANSITION_REPORT.md).
+- Sanitized artifacts for all `460` runs are published in [unprofiled_460_sanitized.json](../benchmarks/reference/phase2/unprofiled_460_sanitized.json); raw unredacted logs remain archived locally in gitignored `benchmarks/results/`.
+- Unprofiled runs do not measure hardware DRAM traffic or L2 hit/miss counts; see [PHASE2C5_NCU_TRANSITION_REPORT.md](PHASE2C5_NCU_TRANSITION_REPORT.md).

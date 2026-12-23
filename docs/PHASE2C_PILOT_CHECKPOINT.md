@@ -6,7 +6,7 @@
 
 ## Target & Experimental Protocol
 
-Added standalone target `cudametry-l2-probe` ([cpp/src/l2_probe_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/l2_probe_main.cpp)) reusing `cudametry_core`.
+Added standalone target `cudametry-l2-probe` ([cpp/src/l2_probe_main.cpp](../cpp/src/l2_probe_main.cpp)) reusing `cudametry_core`.
 
 - **Grid / Block:** single CTA (`grid=1`, `block=256`).
 - **Inter-pass barrier:** `bar.sync 0` (`__syncthreads()`) between complete passes (`#pragma unroll 1`).
@@ -62,4 +62,4 @@ Added standalone target `cudametry-l2-probe` ([cpp/src/l2_probe_main.cpp](file:/
 ## Readiness for Phase 2C.4 / 2C.5
 
 With single-CTA `ld.global.cg` two-pass L2 residency verified to the exact sector:
-- Next step (**2C.4**): validate a cooperative multi-CTA grid (`cuLaunchCooperativeKernel`, GA107 supports `CU_DEVICE_ATTRIBUTE_COOPERATIVE_LAUNCH = 1`) with Cooperative Groups `grid.sync()` so Pass 1 completes globally before Pass 2 begins across SMs (see [PHASE2C4_COOP_CHECKPOINT.md](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/docs/PHASE2C4_COOP_CHECKPOINT.md)), **then** run (**2C.5**) the working-set sweep (`64 KiB` → `256 MiB`, fine spacing `768 / 896 / 1024 / 1152 / 1280 KiB / 1.5–4 MiB`) using `srcunit_tex` read hit/miss counters, `dram_r/w`, `fill_dev`, full footprint fields, and repeated captures to expose transient spikes.
+- Next step (**2C.4**): validate a cooperative multi-CTA grid (`cuLaunchCooperativeKernel`, GA107 supports `CU_DEVICE_ATTRIBUTE_COOPERATIVE_LAUNCH = 1`) with Cooperative Groups `grid.sync()` so Pass 1 completes globally before Pass 2 begins across SMs (see [PHASE2C4_COOP_CHECKPOINT.md](PHASE2C4_COOP_CHECKPOINT.md)), **then** run (**2C.5**) the working-set sweep (`64 KiB` → `256 MiB`, fine spacing `768 / 896 / 1024 / 1152 / 1280 KiB / 1.5–4 MiB`) using `srcunit_tex` read hit/miss counters, `dram_r/w`, `fill_dev`, full footprint fields, and repeated captures to expose transient spikes.

@@ -6,14 +6,14 @@
 
 ## Implementation Added
 
-- **Standalone cooperative sweep probe:** [cpp/src/l2_sweep_main.cpp](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/cpp/src/l2_sweep_main.cpp) (`cudametry-l2-sweep`, compiled with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`, zero warnings) with three `cuLaunchCooperativeKernel` workloads using `cooperative_groups::this_grid().sync()` (`grid_x = 16`, `block_x = 256`, `max_active_blocks_per_sm = 6`, `max_cooperative_blocks_total = 96`):
+- **Standalone cooperative sweep probe:** [cpp/src/l2_sweep_main.cpp](../cpp/src/l2_sweep_main.cpp) (`cudametry-l2-sweep`, compiled with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion`, zero warnings) with three `cuLaunchCooperativeKernel` workloads using `cooperative_groups::this_grid().sync()` (`grid_x = 16`, `block_x = 256`, `max_active_blocks_per_sm = 6`, `max_cooperative_blocks_total = 96`):
   - `barrier_ctrl` (`cudametry_l2_coop_barrier_ctrl`): zero-data cooperative barrier control (`read_fp = 0`, `write_fp = 16,384 B` `out`).
   - `read_cg` (`cudametry_l2_coop_read_cg`): `ld.global.cg.f32` two-pass read (`read_fp = N`, `write_fp = 16,384 B` `out`, `src` initialized with `i & 31` for exact `float32` integer sums through `256 MiB+`).
   - `write_only` (`cudametry_l2_coop_write_only`): `st.global.f32` two-pass write (`read_fp = 0`, `write_fp = N`, distinct per-pass stamp verified via DtoH).
   - Reuses `cudametry::NvmlTelemetry`, `cudametry::QpcClock`, and `cudametry::compute_stats`.
 - **Experiment C (`copy_add`):** untouched Phase 1 `cudametry-runner.exe` (`cudametry_streaming_copy_add_f32`, `read_fp = N`, `write_fp = N`, `total_allocated = 2N`), tested at `buf = 256 / 512 / 768 / 1024 / 1280 KiB` (so `total_allocated` covers `512 KiB` → `2.5 MiB`).
-- **Randomized sweep harness:** [src/cudametry/profiler/sweep.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/src/cudametry/profiler/sweep.py) + unit tests [tests/unit/test_sweep_harness.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/tests/unit/test_sweep_harness.py).
-- **Pilot & analysis scripts:** [scripts/run_phase2c5_pilot.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/scripts/run_phase2c5_pilot.py) and [scripts/analyze_phase2c5_pilot.py](file:///c:/Users/visab/OneDrive/Documents/GitHub/CUDAmetry/scripts/analyze_phase2c5_pilot.py).
+- **Randomized sweep harness:** [src/cudametry/profiler/sweep.py](../src/cudametry/profiler/sweep.py) + unit tests [tests/unit/test_sweep_harness.py](../tests/unit/test_sweep_harness.py).
+- **Pilot & analysis scripts:** [scripts/run_phase2c5_pilot.py](../scripts/run_phase2c5_pilot.py) and [scripts/analyze_phase2c5_pilot.py](../scripts/analyze_phase2c5_pilot.py).
 - **Local artifacts (gitignored):** `benchmarks/results/phase2c5_pilot/{barrier_ctrl,ncu,unprofiled,diag}/` and generated plot `benchmarks/results/phase2c5_pilot/read_cg_pilot_l2_transition.png`.
 - **Wording caveat retained:** All cooperative runs use `16` cooperative CTAs on a `16`-SM GPU; CUDA does not verify or guarantee one CTA per SM, so results are not described as verified `16`-SM participation. All `p2 - p1` metrics are **differential evidence relative to the one-pass control**, not separately isolated second-pass counters.
 

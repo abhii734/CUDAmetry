@@ -1,0 +1,735 @@
+{
+  "dataset": "phase2d_registers_summary",
+  "hardware_scope": "NVIDIA GeForce RTX 2050 Laptop GPU (GA107, SM 8.6, Windows 11 WDDM)",
+  "toolchain": {
+    "nvrtc": "13.0",
+    "ptxas": "V13.0.88 (-v -arch=sm_86)",
+    "cuobjdump": "V13.0.85",
+    "nvdisasm": "V13.0.85",
+    "ncu": "2025.3.1.0 (build 36398880)",
+    "driver": "581.83"
+  },
+  "semantic_note": "CU_FUNC_ATTRIBUTE_NUM_REGS (matches ptxas/cuobjdump/EIATTR_REGCOUNT), NCU launch__registers_per_thread (max(16, EIATTR_REGCOUNT) empirically on 6/6), and NCU launch__registers_per_thread_allocated (512 regs/warp minimum, 256 regs/warp step) are distinct metrics and must NOT be equated. EIATTR_REGCOUNT == max_R_index + 3 remains unexplained.",
+  "kernels": [
+    {
+      "kernel_id": "probe_affine",
+      "entry_name": "cudametry_probe_affine_f32",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20"
+      ],
+      "ptx_sha256": "570770751d88985f0091081ce686bdbcccf1b74c5368fdbbfcf5e0410d468c68",
+      "cubin_sha256": "a70774bf6955e35514de7a1d7a152ec08fa26635427a01a522772ded901e58ca",
+      "ptx_regs": {
+        ".pred": "%p<2>",
+        ".f32": "%f<4>",
+        ".b32": "%r<6>",
+        ".b64": "%rd<11>"
+      },
+      "ptxas_info": {
+        "registers": 12,
+        "barriers": 0,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 380
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_probe_affine_f32' for 'sm_86'\nptxas info    : Function properties for cudametry_probe_affine_f32\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 12 registers, used 0 barriers, 380 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 9,
+        "min_distinct_R_count": 8,
+        "max_UR_index": 4,
+        "distinct_UR_count": 1,
+        "r_indices_sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "ur_indices_sorted": [
+          4
+        ]
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 12,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 12,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 4.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 1024.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 12,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 12,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 4.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 1024.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    },
+    {
+      "kernel_id": "streaming_copy_add",
+      "entry_name": "cudametry_streaming_copy_add_f32",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20"
+      ],
+      "ptx_sha256": "034046e52789090247f4fc7ecfc0558f929d729199d0c8aaf2c99192ca0e5931",
+      "cubin_sha256": "1b0ff017d81b25def0ca78c711bc3967486fe323c6ad44f7ec5c15309f251c01",
+      "ptx_regs": {
+        ".pred": "%p<2>",
+        ".f32": "%f<4>",
+        ".b32": "%r<6>",
+        ".b64": "%rd<8>"
+      },
+      "ptxas_info": {
+        "registers": 10,
+        "barriers": 0,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 376
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_streaming_copy_add_f32' for 'sm_86'\nptxas info    : Function properties for cudametry_streaming_copy_add_f32\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 10 registers, used 0 barriers, 376 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 7,
+        "min_distinct_R_count": 6,
+        "max_UR_index": 4,
+        "distinct_UR_count": 1,
+        "r_indices_sorted": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "ur_indices_sorted": [
+          4
+        ]
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 10,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 10,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 4.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 1024.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 10,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 10,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 4.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 1024.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    },
+    {
+      "kernel_id": "empty",
+      "entry_name": "cudametry_empty",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20"
+      ],
+      "ptx_sha256": "a4c5e554a60c7affe926c05fec5148ddd569c4f2bdf0dd001e65dfec83468d69",
+      "cubin_sha256": "660a1a76d50847893a418028fbaed87fdc3ed17b4789162c8871613c60af17c1",
+      "ptx_regs": {},
+      "ptxas_info": {
+        "registers": 4,
+        "barriers": 0,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 352
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_empty' for 'sm_86'\nptxas info    : Function properties for cudametry_empty\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 4 registers, used 0 barriers, 352 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 1,
+        "min_distinct_R_count": 1,
+        "max_UR_index": null,
+        "distinct_UR_count": 0,
+        "r_indices_sorted": [
+          1
+        ],
+        "ur_indices_sorted": []
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 4,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 4,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 512.0,
+          "ncu_occ_limit_regs": 128.0,
+          "ncu_occ_per_reg_count": 3248.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 512.0,
+            "launch__occupancy_limit_registers": 128.0,
+            "launch__occupancy_per_register_count": 3248.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 1.0,
+            "launch__block_size": 1.0,
+            "launch__thread_count": 1.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 4,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 4,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 512.0,
+          "ncu_occ_limit_regs": 128.0,
+          "ncu_occ_per_reg_count": 3248.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 512.0,
+            "launch__occupancy_limit_registers": 128.0,
+            "launch__occupancy_per_register_count": 3248.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 1.0,
+            "launch__block_size": 1.0,
+            "launch__thread_count": 1.0,
+            "launch__barrier_count": 0.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    },
+    {
+      "kernel_id": "coop_barrier_ctrl",
+      "entry_name": "cudametry_l2_coop_barrier_ctrl",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20",
+        "-I<CUDA_TOOLKIT>/include",
+        "-I<CUDA_TOOLKIT>/include\\cccl"
+      ],
+      "ptx_sha256": "c3bc67fb3434efd6fb0dc747d7717b17c33bc354d1cecf2191f76ec2a0dab590",
+      "cubin_sha256": "c3c5256a43eb95cbe6da4af153b349a15a11a4451e6868e2e392e7e16158831d",
+      "ptx_regs": {
+        ".pred": "%p<7>",
+        ".f32": "%f<2>",
+        ".b32": "%r<33>",
+        ".b64": "%rd<11>"
+      },
+      "ptxas_info": {
+        "registers": 15,
+        "barriers": 1,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 364
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_l2_coop_barrier_ctrl' for 'sm_86'\nptxas info    : Function properties for cudametry_l2_coop_barrier_ctrl\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 15 registers, used 1 barriers, 364 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 12,
+        "min_distinct_R_count": 13,
+        "max_UR_index": 7,
+        "distinct_UR_count": 3,
+        "r_indices_sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "ur_indices_sorted": [
+          4,
+          6,
+          7
+        ]
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 15,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 15,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 15,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 15,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 16.0,
+          "ncu_regs_per_thread_allocated": 16.0,
+          "ncu_occ_limit_regs": 16.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 16.0,
+            "launch__registers_per_thread_allocated": 16.0,
+            "launch__occupancy_limit_registers": 16.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    },
+    {
+      "kernel_id": "coop_read_cg",
+      "entry_name": "cudametry_l2_coop_read_cg",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20",
+        "-I<CUDA_TOOLKIT>/include",
+        "-I<CUDA_TOOLKIT>/include\\cccl"
+      ],
+      "ptx_sha256": "c3bc67fb3434efd6fb0dc747d7717b17c33bc354d1cecf2191f76ec2a0dab590",
+      "cubin_sha256": "c3c5256a43eb95cbe6da4af153b349a15a11a4451e6868e2e392e7e16158831d",
+      "ptx_regs": {
+        ".pred": "%p<9>",
+        ".f32": "%f<13>",
+        ".b32": "%r<40>",
+        ".b64": "%rd<17>"
+      },
+      "ptxas_info": {
+        "registers": 18,
+        "barriers": 1,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 376
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_l2_coop_read_cg' for 'sm_86'\nptxas info    : Function properties for cudametry_l2_coop_read_cg\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 18 registers, used 1 barriers, 376 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 15,
+        "min_distinct_R_count": 16,
+        "max_UR_index": 7,
+        "distinct_UR_count": 3,
+        "r_indices_sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "ur_indices_sorted": [
+          4,
+          6,
+          7
+        ]
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 18,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 18,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 18.0,
+          "ncu_regs_per_thread_allocated": 24.0,
+          "ncu_occ_limit_regs": 10.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 18.0,
+            "launch__registers_per_thread_allocated": 24.0,
+            "launch__occupancy_limit_registers": 10.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 18,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 18,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 18.0,
+          "ncu_regs_per_thread_allocated": 24.0,
+          "ncu_occ_limit_regs": 10.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 18.0,
+            "launch__registers_per_thread_allocated": 24.0,
+            "launch__occupancy_limit_registers": 10.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    },
+    {
+      "kernel_id": "coop_read_default",
+      "entry_name": "cudametry_l2_coop_read_default",
+      "nvrtc_version": "13.0",
+      "nvrtc_options": [
+        "--gpu-architecture=compute_86",
+        "--std=c++20",
+        "-I<CUDA_TOOLKIT>/include",
+        "-I<CUDA_TOOLKIT>/include\\cccl"
+      ],
+      "ptx_sha256": "c3bc67fb3434efd6fb0dc747d7717b17c33bc354d1cecf2191f76ec2a0dab590",
+      "cubin_sha256": "c3c5256a43eb95cbe6da4af153b349a15a11a4451e6868e2e392e7e16158831d",
+      "ptx_regs": {
+        ".pred": "%p<9>",
+        ".f32": "%f<13>",
+        ".b32": "%r<41>",
+        ".b64": "%rd<15>"
+      },
+      "ptxas_info": {
+        "registers": 19,
+        "barriers": 1,
+        "smem_bytes": 0,
+        "lmem_bytes": 0,
+        "cmem": {
+          "cmem[0]": 376
+        },
+        "raw_excerpt": "Compiling entry function 'cudametry_l2_coop_read_default' for 'sm_86'\nptxas info    : Function properties for cudametry_l2_coop_read_default\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 19 registers, used 1 barriers, 376 bytes cmem[0]\nptxas info    : Compile time = 0.000 ms"
+      },
+      "sass_info": {
+        "header_reg": null,
+        "max_R_index": 16,
+        "min_distinct_R_count": 17,
+        "max_UR_index": 7,
+        "distinct_UR_count": 3,
+        "r_indices_sorted": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "ur_indices_sorted": [
+          4,
+          6,
+          7
+        ]
+      },
+      "modes": {
+        "ptx_driver_jit": {
+          "driver_num_regs": 19,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 19,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 19.0,
+          "ncu_regs_per_thread_allocated": 24.0,
+          "ncu_occ_limit_regs": 10.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 19.0,
+            "launch__registers_per_thread_allocated": 24.0,
+            "launch__occupancy_limit_registers": 10.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        },
+        "cubin_exact": {
+          "driver_num_regs": 19,
+          "driver_attrs": {
+            "CU_FUNC_ATTRIBUTE_MAX_THREADS_PER_BLOCK": 1024,
+            "CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_CONST_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES": 0,
+            "CU_FUNC_ATTRIBUTE_NUM_REGS": 19,
+            "CU_FUNC_ATTRIBUTE_PTX_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_BINARY_VERSION": 86,
+            "CU_FUNC_ATTRIBUTE_CACHE_MODE_CA": 0,
+            "CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES": 49152
+          },
+          "jit_info_log": "",
+          "ncu_regs_per_thread": 19.0,
+          "ncu_regs_per_thread_allocated": 24.0,
+          "ncu_occ_limit_regs": 10.0,
+          "ncu_occ_per_reg_count": 4976.0,
+          "ncu_replayer_passes": 1.0,
+          "ncu_metrics_raw": {
+            "launch__registers_per_thread": 19.0,
+            "launch__registers_per_thread_allocated": 24.0,
+            "launch__occupancy_limit_registers": 10.0,
+            "launch__occupancy_per_register_count": 4976.0,
+            "device__attribute_max_registers_per_thread": 255.0,
+            "device__attribute_max_registers_per_multiprocessor": 65536.0,
+            "launch__grid_size": 16.0,
+            "launch__block_size": 256.0,
+            "launch__thread_count": 4096.0,
+            "launch__barrier_count": 1.0,
+            "launch__shared_mem_per_block": 1024.0,
+            "launch__stack_size": 1024.0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abhii734/CUDAmetry/schemas/ncu_profile_v0.1.0.schema.json",
+  "title": "CUDAmetry Nsight Compute Profile Metadata Schema v0.1.0",
+  "description": "Independent profiler-session schema version (0.1.0) normalizing Nsight Compute output while preserving original .ncu-rep and raw CSV artifacts.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "timestamp_utc",
+    "ncu",
+    "experimental_mode",
+    "command",
+    "artifacts",
+    "selection",
+    "collection",
+    "subprocess",
+    "profiler_messages",
+    "warnings",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "timestamp_utc": { "type": "string", "minLength": 1 },
+    "ncu": {
+      "type": "object",
+      "required": ["executable_path", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "executable_path": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "experimental_mode": {
+      "type": "object",
+      "required": ["name", "replay_mode", "cache_control", "clock_control", "interpretation"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "enum": ["flushed_kernel_replay", "application_warmed"] },
+        "replay_mode": { "enum": ["kernel", "application"] },
+        "cache_control": { "enum": ["all", "none"] },
+        "clock_control": { "enum": ["base", "none"] },
+        "interpretation": { "type": "string" }
+      }
+    },
+    "command": { "type": "array", "items": { "type": "string" } },
+    "artifacts": {
+      "type": "object",
+      "required": ["ncu_report_path", "raw_csv_path"],
+      "additionalProperties": false,
+      "properties": {
+        "ncu_report_path": { "type": "string" },
+        "raw_csv_path": { "type": "string" }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "required": ["kernel_name", "kernel_name_base", "launch_skip", "launch_count", "observed_launch_count", "launches"],
+      "additionalProperties": false,
+      "properties": {
+        "kernel_name": { "type": "string" },
+        "kernel_name_base": { "type": "string" },
+        "launch_skip": { "type": "integer", "minimum": 0 },
+        "launch_count": { "type": "integer", "minimum": 1 },
+        "observed_launch_count": { "type": "integer", "minimum": 0 },
+        "launches": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "required": [
+        "page",
+        "requested_metrics",
+        "requested_sections",
+        "reported_pass_count",
+        "reported_pass_count_evidence",
+        "missing_requested_metrics",
+        "unavailable_metrics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "page": { "enum": ["raw", "details"] },
+        "requested_metrics": { "type": "array", "items": { "type": "string" } },
+        "requested_sections": { "type": "array", "items": { "type": "string" } },
+        "reported_pass_count": { "type": ["integer", "null"] },
+        "reported_pass_count_evidence": { "type": "array", "items": { "type": "string" } },
+        "missing_requested_metrics": { "type": "array", "items": { "type": "string" } },
+        "unavailable_metrics": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "subprocess": {
+      "type": "object",
+      "required": ["return_code", "wall_time_s", "timing_caveat"],
+      "additionalProperties": false,
+      "properties": {
+        "return_code": { "type": "integer" },
+        "wall_time_s": { "type": "number", "minimum": 0 },
+        "timing_caveat": { "type": "string" }
+      }
+    },
+    "profiler_messages": { "type": "array", "items": { "type": "string" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric_id",
+          "base_name",
+          "rollup",
+          "unit",
+          "raw_value",
+          "value",
+          "availability",
+          "detected_format",
+          "kernel_name",
+          "launch_id",
+          "block_size",
+          "grid_size",
+          "context",
+          "stream",
+          "device",
+          "cc",
+          "section_name",
+          "parse_reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric_id": { "type": "string" },
+          "base_name": { "type": "string" },
+          "rollup": { "type": ["string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "raw_value": { "type": "string" },
+          "value": { "type": ["number", "null"] },
+          "availability": { "enum": ["available", "unavailable", "unparseable"] },
+          "detected_format": { "type": "string" },
+          "kernel_name": { "type": ["string", "null"] },
+          "launch_id": { "type": ["string", "null"] },
+          "block_size": { "type": ["string", "null"] },
+          "grid_size": { "type": ["string", "null"] },
+          "context": { "type": ["string", "null"] },
+          "stream": { "type": ["string", "null"] },
+          "device": { "type": ["string", "null"] },
+          "cc": { "type": ["string", "null"] },
+          "section_name": { "type": ["string", "null"] },
+          "parse_reason": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

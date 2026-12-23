@@ -1,0 +1,5 @@
+==PROF== Connected to process 9999 (cudametry-runner.exe)
+==PROF== Profiling "cudametry_streaming_copy_add_f32" - 0: 0%....50%....100% - 2 passes
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","dram__bytes_read.sum","dram__bytes_write.sum","lts__t_sector_hit_rate.pct","sm__cycles_elapsed.avg.per_second","gpu__time_duration.sum","signed_delta.avg","sci_val.sum","unit_bearing.val","unavail_metric.sum","bad_group.sum"
+"","","","","","","","","","","","byte","byte","%","hz","ns","cycle","count","","byte","byte"
+"0","9999","cudametry-runner.exe","127.0.0.1","cudametry_streaming_copy_add_f32","1","7","(256, 1, 1)","(16384, 1, 1)","0","8.6","16,777,216","1,86,94,400","42.50","1,14,08,20,312.50","2560.5","-12,345.25","1.25e+06","3.5 us","N/A","12,3,45"

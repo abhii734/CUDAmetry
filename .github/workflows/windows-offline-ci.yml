@@ -140,19 +140,37 @@ jobs:
           # Reset LASTEXITCODE left non-zero by the expected missing-driver failure above.
           $global:LASTEXITCODE = 0
 
-      - name: Setup Python for offline JSON schema validation
+      - name: Setup Python for offline tests and schema validation
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
-      - name: Validate committed reference JSON artifacts against schema
+      - name: Run offline Python unit tests and validate reference artifacts
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          python -m pip install --disable-pip-version-check --quiet jsonschema
-          python -c "import json, pathlib, jsonschema; s = json.loads(pathlib.Path('schemas/result_v0.1.0.schema.json').read_text(encoding='utf-8')); files = sorted(pathlib.Path('benchmarks/reference').glob('*.json')); assert files, 'No reference JSON files found'; [jsonschema.validate(json.loads(p.read_text(encoding='utf-8')), s) for p in files]; print(f'Validated {len(files)} reference artifact(s) against result_v0.1.0.schema.json')"
+          python -m pip install --disable-pip-version-check --quiet jsonschema pytest
+          $env:PYTHONPATH = 'src'
+          python -m pytest tests/unit -v
+          @'
+          import hashlib, json, pathlib, jsonschema
+          schema = json.loads(pathlib.Path("schemas/result_v0.1.0.schema.json").read_text(encoding="utf-8"))
+          p1_files = sorted(pathlib.Path("benchmarks/reference").glob("*.json"))
+          assert p1_files, "No Phase 1 reference JSON files found"
+          for p in p1_files:
+              jsonschema.validate(json.loads(p.read_text(encoding="utf-8")), schema)
+          p2 = pathlib.Path("benchmarks/reference/phase2")
+          manifest = json.loads((p2 / "manifest.json").read_text(encoding="utf-8"))
+          assert manifest["artifacts"], "No Phase 2 artifacts listed in manifest"
+          for art in manifest["artifacts"]:
+              target = p2 / art["path"]
+              actual = hashlib.sha256(target.read_bytes()).hexdigest()
+              assert actual == art["sha256"], f"SHA-256 mismatch for {art['path']}: {actual} != {art['sha256']}"
+          print(f"Validated {len(p1_files)} Phase 1 reference JSON(s) and {len(manifest['artifacts'])} Phase 2 artifact checksum(s)")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Reference validation failed with exit code $LASTEXITCODE" }
 
       - name: Record CPU-only CI scope notice
         shell: pwsh
         run: |
-          Write-Host "NOTICE: This workflow validates Windows C++20 build, warnings-as-errors, offline CTest unit tests, CLI error handling, and JSON schema conformance only. CUDA/NVRTC/GPU integration tests are NOT run on this CPU-only runner and remain local RTX 2050 verification."
+          Write-Host "NOTICE: This workflow validates Windows C++20 build, warnings-as-errors, offline CTest and Python unit tests, CLI error handling, and committed reference artifact schemas/checksums only. CUDA/NVRTC/NCU/GPU integration tests are NOT run on this CPU-only runner and remain local RTX 2050 verification."

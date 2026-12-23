@@ -266,6 +266,75 @@ std::optional<int> query_func_attr_opt(const cudametry::CudaDriverApi& api, CUfu
                                                                   : std::nullopt;
 }
 
+std::optional<int> query_dev_attr_opt(const cudametry::CudaDriverApi& api, CUdevice dev,
+                                      CUdevice_attribute attr) {
+  int val = 0;
+  return (api.cuDeviceGetAttribute(&val, attr, dev) == CUDA_SUCCESS) ? std::optional<int>(val)
+                                                                     : std::nullopt;
+}
+
+std::string access_prop_name(CUaccessProperty p) {
+  switch (p) {
+    case CU_ACCESS_PROPERTY_NORMAL:
+      return "NORMAL";
+    case CU_ACCESS_PROPERTY_STREAMING:
+      return "STREAMING";
+    case CU_ACCESS_PROPERTY_PERSISTING:
+      return "PERSISTING";
+    default:
+      return "UNKNOWN(" + std::to_string(static_cast<int>(p)) + ")";
+  }
+}
+
+void write_l2_policy(cudametry::JsonWriter& j, const cudametry::CudaDriverApi& api, CUdevice dev,
+                     CUstream stream) {
+  j.begin_object();
+  j.key("l2_cache_size_bytes");
+  j.opt_int(query_dev_attr_opt(api, dev, CU_DEVICE_ATTRIBUTE_L2_CACHE_SIZE));
+  j.key("max_persisting_l2_cache_size_bytes");
+  j.opt_int(query_dev_attr_opt(api, dev, CU_DEVICE_ATTRIBUTE_MAX_PERSISTING_L2_CACHE_SIZE));
+  j.key("max_access_policy_window_size_bytes");
+  j.opt_int(query_dev_attr_opt(api, dev, CU_DEVICE_ATTRIBUTE_MAX_ACCESS_POLICY_WINDOW_SIZE));
+
+  j.key("ctx_persisting_l2_cache_size_limit_bytes");
+  if (api.cuCtxGetLimit) {
+    size_t lim = 0;
+    if (api.cuCtxGetLimit(&lim, CU_LIMIT_PERSISTING_L2_CACHE_SIZE) == CUDA_SUCCESS) {
+      j.uint_value(static_cast<std::uint64_t>(lim));
+    } else {
+      j.null_value();
+    }
+  } else {
+    j.null_value();
+  }
+
+  j.key("stream_access_policy_window");
+  if (api.cuStreamGetAttribute) {
+    CUstreamAttrValue attr_val{};
+    if (api.cuStreamGetAttribute(stream, CU_STREAM_ATTRIBUTE_ACCESS_POLICY_WINDOW, &attr_val) ==
+        CUDA_SUCCESS) {
+      const auto& w = attr_val.accessPolicyWindow;
+      j.begin_object();
+      j.key("base_ptr");
+      j.uint_value(reinterpret_cast<std::uintptr_t>(w.base_ptr));
+      j.key("num_bytes");
+      j.uint_value(static_cast<std::uint64_t>(w.num_bytes));
+      j.key("hit_ratio");
+      j.double_value(static_cast<double>(w.hitRatio));
+      j.key("hit_prop");
+      j.string_value(access_prop_name(w.hitProp));
+      j.key("miss_prop");
+      j.string_value(access_prop_name(w.missProp));
+      j.end_object();
+    } else {
+      j.null_value();
+    }
+  } else {
+    j.null_value();
+  }
+  j.end_object();
+}
+
 void write_telemetry(cudametry::JsonWriter& j, const cudametry::LiveTelemetry& t) {
   j.begin_object();
   j.key("available");
@@ -758,6 +827,8 @@ int main(int argc, char* argv[]) {
   write_telemetry(j, telemetry_before);
   j.key("telemetry_after");
   write_telemetry(j, telemetry_after);
+  j.key("l2_policy");
+  write_l2_policy(j, api, dev.handle, stream.get());
   j.key("function_attributes");
   j.begin_object();
   j.key("CU_FUNC_ATTRIBUTE_NUM_REGS");

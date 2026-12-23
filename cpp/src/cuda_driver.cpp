@@ -72,6 +72,10 @@ Result<CudaDriverApi> CudaDriverApi::load(
   api.cuOccupancyMaxActiveBlocksPerMultiprocessor =
       api.lib_.get_optional_symbol<decltype(api.cuOccupancyMaxActiveBlocksPerMultiprocessor)>(
           "cuOccupancyMaxActiveBlocksPerMultiprocessor");
+  api.cuCtxGetLimit =
+      api.lib_.get_optional_symbol<decltype(api.cuCtxGetLimit)>("cuCtxGetLimit");
+  api.cuStreamGetAttribute =
+      api.lib_.get_optional_symbol<decltype(api.cuStreamGetAttribute)>("cuStreamGetAttribute");
 
 #undef CUDAMETRY_LOAD_REQ
   return api;

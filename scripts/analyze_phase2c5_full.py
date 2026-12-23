@@ -248,39 +248,70 @@ def summarize_ncu_transition() -> dict[str, Any]:
 
 def make_plots(unprof: dict[str, Any], ncu: dict[str, Any]) -> None:
     PLOT_DIR.mkdir(parents=True, exist_ok=True)
-    # 1. Unprofiled working-set sweep: effective algorithmic throughput & timing (64 KiB -> 256 MiB).
+    # 1. Unprofiled working-set sweep plotted against TOTAL TOUCHED FOOTPRINT (read_fp + write_fp),
+    # with repetition-level min-max error bars so local spikes are visible rather than hidden.
+    unprof_recs = json.loads((UNPROF_DIR / "summary_records.json").read_text(encoding="utf-8"))
     rows = unprof["summary"]
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.0, 7.6), sharex=True)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.2, 7.8), sharex=True)
     series = [
-        ("read_cg", 1, "read_cg p1 (alg N/t)", "o-"),
-        ("read_cg", 2, "read_cg p2 (alg 2N/t)", "s--"),
-        ("write_only", 1, "write_only p1 (alg N/t)", "^-"),
-        ("write_only", 2, "write_only p2 (alg 2N/t)", "v--"),
-        ("copy_add", 1, "copy_add p1 (alg 2N/t; alloc=2N)", "D-"),
+        ("read_cg", 1, "read_cg p1 (alg N/t; touched=N+16K)", "o-"),
+        ("read_cg", 2, "read_cg p2 (alg 2N/t; touched=N+16K)", "s--"),
+        ("write_only", 1, "write_only p1 (alg N/t; touched=N)", "^-"),
+        ("write_only", 2, "write_only p2 (alg 2N/t; touched=N)", "v--"),
+        ("copy_add", 1, "copy_add p1 (alg 2N/t; touched=2N)", "D-"),
     ]
     for wl, p, label, style in series:
-        pts = sorted([r for r in rows if r["workload"] == wl and r["passes"] == p], key=lambda x: x["bytes_arg"])
-        xs = [r["bytes_arg"] / 1024.0 for r in pts]
-        ys_rate = [
-            r.get("alg_read_bytes_per_sec_gbps") or r.get("alg_write_bytes_per_sec_gbps") or r.get("alg_copy_add_bytes_per_sec_gbps")
-            for r in pts
-        ]
-        ys_us = [r["stream_elapsed_med_ns"] / 1000.0 for r in pts]
-        ax1.plot(xs, ys_rate, style, label=label, markersize=4.5, lw=1.4)
-        ax2.plot(xs, ys_us, style, label=label, markersize=4.5, lw=1.4)
+        pts = sorted(
+            [r for r in rows if r["workload"] == wl and r["passes"] == p],
+            key=lambda x: x["footprints"]["total_touched_bytes"],
+        )
+        xs = [r["footprints"]["total_touched_bytes"] / 1024.0 for r in pts]
+        ys_rate = []
+        yerr_lo = []
+        yerr_hi = []
+        ys_us = []
+        us_lo = []
+        us_hi = []
+        for r in pts:
+            alg_bytes = (2 * r["bytes_arg"]) if wl == "copy_add" else (p * r["bytes_arg"])
+            rep_st = [
+                rec["stream_elapsed"]["median"]
+                for rec in unprof_recs
+                if rec["workload"] == wl and rec["bytes_arg"] == r["bytes_arg"] and rec["passes"] == p
+            ]
+            rep_rates = [alg_bytes / s for s in rep_st]
+            med_r = statistics.median(rep_rates)
+            med_u = statistics.median(rep_st) / 1000.0
+            ys_rate.append(med_r)
+            yerr_lo.append(max(0.0, med_r - min(rep_rates)))
+            yerr_hi.append(max(0.0, max(rep_rates) - med_r))
+            ys_us.append(med_u)
+            us_lo.append(max(0.0, med_u - min(rep_st) / 1000.0))
+            us_hi.append(max(0.0, max(rep_st) / 1000.0 - med_u))
+        ax1.errorbar(
+            xs, ys_rate, yerr=[yerr_lo, yerr_hi], fmt=style, label=label,
+            markersize=4.2, lw=1.3, capsize=2.2, elinewidth=0.8, alpha=0.92,
+        )
+        ax2.errorbar(
+            xs, ys_us, yerr=[us_lo, us_hi], fmt=style, label=label,
+            markersize=4.2, lw=1.3, capsize=2.2, elinewidth=0.8, alpha=0.92,
+        )
 
     for ax in (ax1, ax2):
         ax.set_xscale("log", base=2)
-        ax.axvline(1024.0, color="#c62828", linestyle=":", lw=1.2, label="Nominal L2 (1 MiB)")
+        ax.axvline(1024.0, color="#c62828", linestyle=":", lw=1.3, label="Nominal L2 (1 MiB touched)")
         ax.grid(True, which="both", alpha=0.22)
-    ax1.set_ylim(0, 138)
+    ax1.set_ylim(0, 152)
     ax1.set_ylabel("Algorithmic Rate (GB/s, decimal)")
-    ax1.set_title("Phase 2C.5 Unprofiled Working-Set Sweep (64 KiB – 256 MiB, n=5 paired reps, 1455–1860 MHz)\nClock-preconditioned (NOT cold-cache); stream_elapsed includes launch overhead for small kernels")
-    ax1.legend(loc="upper left", ncol=3, fontsize=7.6)
+    ax1.set_title(
+        "Phase 2C.5 Unprofiled Working-Set Sweep vs Total Touched Footprint (n=5 reps, min–max bars)\n"
+        "SM clocks 1455–1860 MHz (not fixed); algorithmic traffic (2N for p2) ≠ unique touched footprint"
+    )
+    ax1.legend(loc="upper left", ncol=3, fontsize=7.4)
     ax2.set_yscale("log")
-    ax2.set_ylabel("Median stream_elapsed (µs, log)")
-    ax2.set_xlabel("Per-Buffer Working Set N (KiB, log2; copy_add total allocated = 2N)")
-    ticks = [64, 128, 256, 512, 768, 1024, 1280, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144]
+    ax2.set_ylabel("stream_elapsed (µs, log; median & min–max)")
+    ax2.set_xlabel("Total Unique Touched Footprint (read_fp + write_fp, KiB, log2)")
+    ticks = [64, 128, 256, 512, 768, 1024, 1280, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288]
     ax2.set_xticks(ticks)
     ax2.set_xticklabels([size_label(t * 1024) for t in ticks], rotation=35, ha="right", fontsize=8)
     fig.tight_layout()
@@ -357,14 +388,14 @@ def make_plots(unprof: dict[str, Any], ncu: dict[str, Any]) -> None:
     fig.savefig(PLOT_DIR / "write_only_alg_write_ratio.png", dpi=140)
     plt.close(fig)
 
-    # 4. Timing distributions (3-way separation: host_submit, stream_elapsed, end_to_end) for read_cg p1 & p2.
-    unprof_recs = json.loads((UNPROF_DIR / "summary_records.json").read_text(encoding="utf-8"))
+    # 4. Per-repetition timing medians (3-way separation: host_submit, stream_elapsed, end_to_end)
+    # with median bar and min-max whiskers across n=5 reps.
     sel_sizes = [64*1024, 256*1024, 768*1024, 896*1024, 1024*1024, 1152*1024, 1280*1024, 4*1024*1024, 64*1024*1024, 256*1024*1024]
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.0, 6.8), sharex=True)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10.2, 7.0), sharex=True)
     x_i = np.arange(len(sel_sizes))
     for ax, p, title in (
-        (ax1, 1, "read_cg p1 (1 pass): per-rep medians across n=5 reps"),
-        (ax2, 2, "read_cg p2 (2 passes): per-rep medians across n=5 reps"),
+        (ax1, 1, "read_cg p1 (1 pass): per-rep medians, median bar & min–max whiskers (n=5)"),
+        (ax2, 2, "read_cg p2 (2 passes): per-rep medians, median bar & min–max whiskers (n=5)"),
     ):
         for offset, metric, color, lbl in (
             (-0.22, "host_submit", "#1976d2", "host_submit"),
@@ -373,17 +404,18 @@ def make_plots(unprof: dict[str, Any], ncu: dict[str, Any]) -> None:
         ):
             for i, sz in enumerate(sel_sizes):
                 vals = [r[metric]["median"] / 1000.0 for r in unprof_recs if r["workload"] == "read_cg" and r["bytes_arg"] == sz and r["passes"] == p]
-                ax.scatter(np.full(len(vals), i + offset), vals, color=color, s=22, alpha=0.82, label=lbl if i == 0 else None)
-                ax.plot([i + offset - 0.08, i + offset + 0.08], [statistics.median(vals)] * 2, color=color, lw=1.8)
+                ax.plot([i + offset, i + offset], [min(vals), max(vals)], color=color, lw=1.1, alpha=0.65)
+                ax.scatter(np.full(len(vals), i + offset), vals, color=color, s=22, alpha=0.85, zorder=3, label=lbl if i == 0 else None)
+                ax.plot([i + offset - 0.09, i + offset + 0.09], [statistics.median(vals)] * 2, color=color, lw=2.1, zorder=4)
         ax.set_yscale("log")
-        ax.set_ylabel("Latency (µs, log)")
+        ax.set_ylabel("Per-Rep Median Latency (µs, log)")
         ax.set_title(title, fontsize=9.5)
         ax.grid(axis="y", which="both", alpha=0.22)
         ax.legend(loc="upper left", ncol=3, fontsize=8.0)
     ax2.set_xticks(x_i)
     ax2.set_xticklabels([size_label(s) for s in sel_sizes])
-    ax2.set_xlabel("read_cg Read Footprint (separate timing planes; NEVER substitute one for another)")
-    fig.suptitle("Phase 2C.5 Unprofiled Timing Distributions (n=5 paired reps, 1455–1860 MHz)", fontsize=11)
+    ax2.set_xlabel("read_cg Read Footprint N (total touched = N + 16 KiB; separate timing planes)")
+    fig.suptitle("Phase 2C.5 — Per-Repetition Timing Medians (n=5) (SM 1455–1860 MHz)", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(PLOT_DIR / "timing_distributions_read_cg.png", dpi=140)
     plt.close(fig)

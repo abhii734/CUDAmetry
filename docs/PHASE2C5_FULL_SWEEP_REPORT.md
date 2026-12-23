@@ -16,7 +16,8 @@
   - `copy_add` (untouched Phase 1 `cudametry-runner.exe`, `1` pass): `read_fp = N`, `write_fp = N`, `alloc = touched = 2N`.
 - **Telemetry across all 460 runs:** Temperature `54–63 °C`, SM clock (before) `1455–1860 MHz` (`0` runs `< 1400 MHz`).
 - **Timing separation:** `host_submit`, `stream_elapsed`, and `end_to_end` are preserved separately in every per-run JSON (`benchmarks/results/phase2c5_full/unprofiled/`, gitignored). For small microsecond kernels, idle-stream `stream_elapsed` includes launch/scheduling overhead and must not be substituted for NCU `gpu__time_duration.sum`.
-- **Plots:** `benchmarks/results/phase2c5_full/plots/unprofiled_working_set_sweep.png` and `benchmarks/results/phase2c5_full/plots/timing_distributions_read_cg.png`.
+- **Plots:** `benchmarks/results/phase2c5_full/plots/unprofiled_working_set_sweep.png` (plotted against **total unique touched footprint** `read_fp + write_fp` with `n = 5` min–max spread bars so `copy_add`'s `2N = 1 MiB` aligns cleanly with the nominal L2 line; `2N` algorithmic traffic for `p2` remains distinct from unique touched footprint) and `benchmarks/results/phase2c5_full/plots/timing_distributions_read_cg.png` (*Phase 2C.5 — Per-Repetition Timing Medians (n=5)*, with median bars and min–max whiskers).
+- **Non-fixed-clock caveat:** Observed SM clocks spanned `1455–1860 MHz`; these are not fixed-frequency measurements, and `read_cg p2` dropping from `60.65 GB/s` (`1 MiB`) to `37.79 GB/s` (`1.125 MiB`, **`-37.7%`**) should always be read alongside clock/telemetry metadata.
 
 ## Key Control & Working-Set Results (Decimal GB/s, Median of `n = 5` Per-Rep Medians)
 
